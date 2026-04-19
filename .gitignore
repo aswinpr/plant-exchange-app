@@ -43,8 +43,11 @@ mobile/ios/Pods/
 
 # ── Environment & Secrets ─────────────────────────
 .env
-.env.*
-!.env.example        # always commit the example
+.env.local
+.env.development
+.env.production
+.env.staging
+# NOTE: .env.example is intentionally NOT ignored
 
 # ── Docker ───────────────────────────────────────
 docker-compose.override.yml
