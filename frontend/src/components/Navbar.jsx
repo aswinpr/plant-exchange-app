@@ -30,6 +30,8 @@ export default function Navbar() {
               <Link to="/create-post" style={styles.btnCreate}>
                 + New Post
               </Link>
+              <Link to="/nearby" style={styles.link}>📍 Nearby</Link>
+              <Link to="/chat" style={styles.link}>💬 Chat</Link>
               <Link to="/profile" style={styles.link}>
                 {user?.username || 'Profile'}
               </Link>

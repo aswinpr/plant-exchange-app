@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { postsAPI } from '../api/posts'
 import useAuthStore from '../store/authStore'
 import toast from 'react-hot-toast'
+import { chatAPI } from '../api/chat'
 
 export default function PostDetailPage() {
   const { id } = useParams()
@@ -30,6 +31,16 @@ export default function PostDetailPage() {
       toast.error('Failed to delete')
     } finally {
       setDeleting(false)
+    }
+  }
+
+  const handleContact = async () => {
+    try {
+      const res = await chatAPI.startConversation(post.owner.id)
+      navigate(`/chat`)
+      toast.success('Conversation started!')
+    } catch {
+      toast.error('Failed to start conversation')
     }
   }
 
@@ -110,7 +121,7 @@ export default function PostDetailPage() {
             {/* Actions */}
             <div style={styles.actions}>
               {isAuthenticated && !isOwner && (
-                <button style={styles.contactBtn}>
+                <button style={styles.contactBtn} onClick={handleContact} >
                   💬 Contact Owner
                 </button>
               )}

@@ -11,6 +11,8 @@ import PostDetailPage from './pages/PostDetailPage'
 import CreatePostPage from './pages/CreatePostPage'
 import PlantsPage from './pages/PlantsPage'
 import ProfilePage from './pages/ProfilePage'
+import ChatPage from './pages/ChatPage'
+import NearbyPage from './pages/NearbyPage'
 
 // Components
 import Navbar from './components/Navbar'
@@ -52,7 +54,12 @@ function App() {
         <Route path="/profile" element={
           <ProtectedRoute><ProfilePage /></ProtectedRoute>
         } />
+        <Route path="/chat" element={
+          <ProtectedRoute><ChatPage /></ProtectedRoute>
+        } />
+        <Route path="/nearby" element={<NearbyPage />} />
       </Routes>
+      
     </div>
   )
 }
