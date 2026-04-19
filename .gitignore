@@ -1,0 +1,62 @@
+# ── Python / Django ──────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+media/
+staticfiles/
+
+# ── Node / React ─────────────────────────────────
+node_modules/
+dist/
+.cache/
+.parcel-cache/
+frontend/.env
+frontend/.env.local
+
+# ── Flutter ──────────────────────────────────────
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/build/
+mobile/*.iml
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/ios/Pods/
+
+# ── Environment & Secrets ─────────────────────────
+.env
+.env.*
+!.env.example        # always commit the example
+
+# ── Docker ───────────────────────────────────────
+docker-compose.override.yml
+
+# ── IDEs ─────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── MongoDB ──────────────────────────────────────
+*.bson
+dump/
