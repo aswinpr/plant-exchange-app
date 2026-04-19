@@ -32,6 +32,8 @@ services:
       - "8000:8000"
     env_file:
       - .env
+    environment:
+      - DJANGO_SETTINGS_MODULE=core.settings
     depends_on:
       - mongo
     networks:
