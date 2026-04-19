@@ -18,6 +18,16 @@ services:
     networks:
       - plant_network
 
+  # ── Redis (for Django Channels) ──────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: plant_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - plant_network
+
   # ── Django Backend ────────────────────────────────
   backend:
     build:
@@ -25,7 +35,7 @@ services:
       dockerfile: Dockerfile
     container_name: plant_backend
     restart: unless-stopped
-    command: python manage.py runserver 0.0.0.0:8000
+    command: daphne -b 0.0.0.0 -p 8000 core.asgi:application
     volumes:
       - ./backend:/app
     ports:
@@ -36,6 +46,7 @@ services:
       - DJANGO_SETTINGS_MODULE=core.settings
     depends_on:
       - mongo
+      - redis
     networks:
       - plant_network
 
@@ -81,3 +92,5 @@ volumes:
 networks:
   plant_network:
     driver: bridge
+
+
