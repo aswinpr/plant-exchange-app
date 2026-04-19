@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { plantsAPI } from '../api/plants'
 import toast from 'react-hot-toast'
+import { plantsAPI } from '../api/plants'
 
 export default function PlantsPage() {
   const [plants, setPlants] = useState([])
@@ -8,6 +9,9 @@ export default function PlantsPage() {
   const [search, setSearch] = useState('')
   const [careLevel, setCareLevel] = useState('')
   const [selected, setSelected] = useState(null)
+
+  const [externalResults, setExternalResults] = useState([])
+  const [externalLoading, setExternalLoading] = useState(false)
 
   const fetchPlants = async (params = {}) => {
     setLoading(true)
@@ -21,11 +25,25 @@ export default function PlantsPage() {
     }
   }
 
+  const searchExternal = async () => {
+    if (!search.trim()) return
+    setExternalLoading(true)
+    try {
+      const res = await plantsAPI.searchPerenual(search)
+      setExternalResults(res.data.results || [])
+    } catch {
+      toast.error('External search unavailable')
+    } finally {
+      setExternalLoading(false)
+    }
+  }
+
   useEffect(() => { fetchPlants() }, [])
 
   const handleSearch = (e) => {
     e.preventDefault()
     fetchPlants({ search, care_level: careLevel })
+    if (search.trim()) searchExternal()
   }
 
   const careLevelColor = {
@@ -132,6 +150,53 @@ export default function PlantsPage() {
               )}
             </div>
           </div>
+          {/* External results from Perenual */}
+          {search && (
+            <div style={styles.externalSection}>
+              <h2 style={styles.externalTitle}>
+                🌐 More results from Perenual database
+              </h2>
+
+              {externalLoading ? (
+                <p style={styles.loading}>Searching external database...</p>
+              ) : externalResults.length > 0 ? (
+                <div style={styles.grid}>
+                  {externalResults.map(plant => (
+                    <div key={plant.perenual_id} style={styles.externalCard}>
+                      {plant.image_url && !plant.image_url.includes('upgrade') ? (
+                        <img
+                          src={plant.image_url}
+                          alt={plant.name}
+                          style={styles.externalImage}
+                        />
+                      ) : (
+                        <div style={styles.cardIcon}>🌱</div>
+                      )}
+                      <div style={styles.cardContent}>
+                        <h3 style={styles.plantName}>{plant.name}</h3>
+                        <p style={styles.scientificName}>{plant.scientific_name}</p>
+                        <div style={styles.cardFooter}>
+                          {plant.watering && (
+                            <span style={styles.typeTag}>
+                              💧 {plant.watering}
+                            </span>
+                          )}
+                          {plant.cycle && (
+                            <span style={styles.typeTag}>
+                              🔄 {plant.cycle}
+                            </span>
+                          )}
+                        </div>
+                        <span style={styles.sourceTag}>Perenual</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : search && !externalLoading ? (
+                <p style={styles.loading}>No external results found.</p>
+              ) : null}
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -200,4 +265,43 @@ const styles = {
   toxicTag: { background: '#fee2e2', color: '#ef4444', padding: '4px 12px', borderRadius: '20px', fontSize: '13px', fontWeight: '600' },
   safeTag: { background: '#dcfce7', color: '#16a34a', padding: '4px 12px', borderRadius: '20px', fontSize: '13px', fontWeight: '600' },
   indoorTag: { background: '#e0f2fe', color: '#0284c7', padding: '4px 12px', borderRadius: '20px', fontSize: '13px', fontWeight: '600' },
+
+  externalSection: {
+    marginTop: '48px',
+    paddingTop: '32px',
+    borderTop: '2px dashed #e5e7eb',
+  },
+  externalTitle: {
+    fontSize: '20px',
+    fontWeight: '700',
+    color: '#111827',
+    marginBottom: '20px',
+  },
+  externalCard: {
+    background: '#fff',
+    borderRadius: '12px',
+    overflow: 'hidden',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+    padding: '16px',
+  },
+  externalImage: {
+    width: '60px',
+    height: '60px',
+    objectFit: 'cover',
+    borderRadius: '8px',
+    flexShrink: 0,
+  },
+  sourceTag: {
+    fontSize: '11px',
+    color: '#7c3aed',
+    background: '#ede9fe',
+    padding: '2px 8px',
+    borderRadius: '20px',
+    fontWeight: '600',
+    marginTop: '4px',
+    display: 'inline-block',
+  }
 }
