@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { plantsAPI } from '../api/plants'
 import toast from 'react-hot-toast'
-import { plantsAPI } from '../api/plants'
+
 
 export default function PlantsPage() {
   const [plants, setPlants] = useState([])

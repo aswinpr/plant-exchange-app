@@ -32,6 +32,7 @@ export default function Navbar() {
               </Link>
               <Link to="/nearby" style={styles.link}>📍 Nearby</Link>
               <Link to="/chat" style={styles.link}>💬 Chat</Link>
+              <Link to="/plant-ai" style={styles.link}>🤖 Plant AI</Link>
               <Link to="/profile" style={styles.link}>
                 {user?.username || 'Profile'}
               </Link>

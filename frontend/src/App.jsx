@@ -13,6 +13,7 @@ import PlantsPage from './pages/PlantsPage'
 import ProfilePage from './pages/ProfilePage'
 import ChatPage from './pages/ChatPage'
 import NearbyPage from './pages/NearbyPage'
+import PlantAIPage from './pages/PlantAIPage'
 
 // Components
 import Navbar from './components/Navbar'
@@ -58,6 +59,7 @@ function App() {
           <ProtectedRoute><ChatPage /></ProtectedRoute>
         } />
         <Route path="/nearby" element={<NearbyPage />} />
+        <Route path="/plant-ai" element={<PlantAIPage />} />
       </Routes>
       
     </div>
