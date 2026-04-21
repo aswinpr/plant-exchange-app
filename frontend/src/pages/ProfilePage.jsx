@@ -11,6 +11,8 @@ export default function ProfilePage() {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [activeTab, setActiveTab] = useState('posts')
   const [form, setForm] = useState({
     full_name: user?.full_name || '',
     bio: user?.bio || '',
@@ -26,138 +28,417 @@ export default function ProfilePage() {
 
   const handleUpdate = async (e) => {
     e.preventDefault()
+    setSaving(true)
     try {
       const res = await authAPI.updateProfile(form)
       setUserOnly(res.data)
-      toast.success('Profile updated!')
+      toast.success('Profile updated! 🌿')
       setEditing(false)
     } catch {
-      toast.error('Failed to update profile')
+      toast.error('Failed to update')
+    } finally {
+      setSaving(false)
     }
   }
 
+  const availablePosts = posts.filter(p => p.is_available)
+  const allPosts = posts
+
   return (
-    <div style={styles.page}>
+    <div className="nature-bg" style={styles.page}>
       <div style={styles.container}>
 
-        {/* Profile card */}
-        <div style={styles.profileCard}>
-          <div style={styles.avatar}>
-            {user?.username?.[0]?.toUpperCase()}
+        {/* Profile hero */}
+        <div className="fade-up" style={styles.profileHero}>
+          <div style={styles.profileBg} />
+          <div style={styles.profileContent}>
+            <div style={styles.avatarSection}>
+              <div style={styles.avatar}>
+                {user?.username?.[0]?.toUpperCase()}
+              </div>
+              <div style={styles.verifiedBadge}>🌱</div>
+            </div>
+
+            <div style={styles.profileInfo}>
+              <h1 style={styles.profileName}>
+                {user?.full_name || user?.username}
+              </h1>
+              <p style={styles.profileUsername}>@{user?.username}</p>
+              {user?.bio && (
+                <p style={styles.profileBio}>{user.bio}</p>
+              )}
+              <div style={styles.profileMeta}>
+                <span style={styles.metaItem}>📧 {user?.email}</span>
+                {user?.location && (
+                  <span style={styles.metaItem}>📍 {user.location}</span>
+                )}
+              </div>
+            </div>
+
+            <div style={styles.profileStats}>
+              <div style={styles.stat}>
+                <span style={styles.statNum}>{allPosts.length}</span>
+                <span style={styles.statLabel}>Total posts</span>
+              </div>
+              <div style={styles.statDivider} />
+              <div style={styles.stat}>
+                <span style={styles.statNum}>{availablePosts.length}</span>
+                <span style={styles.statLabel}>Available</span>
+              </div>
+              <div style={styles.statDivider} />
+              <div style={styles.stat}>
+                <span style={styles.statNum}>
+                  {posts.reduce((sum, p) => sum + (p.views_count || 0), 0)}
+                </span>
+                <span style={styles.statLabel}>Total views</span>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setEditing(!editing)}
+              style={editing ? styles.cancelEditBtn : styles.editBtn}
+            >
+              {editing ? '✕ Cancel' : '✏️ Edit Profile'}
+            </button>
           </div>
-          <div style={styles.profileInfo}>
-            <h1 style={styles.name}>{user?.full_name || user?.username}</h1>
-            <p style={styles.username}>@{user?.username}</p>
-            <p style={styles.email}>{user?.email}</p>
-            {user?.bio && <p style={styles.bio}>{user?.bio}</p>}
-            {user?.location && <p style={styles.location}>📍 {user?.location}</p>}
-          </div>
-          <button
-            style={styles.editBtn}
-            onClick={() => setEditing(!editing)}
-          >
-            {editing ? 'Cancel' : '✏️ Edit'}
-          </button>
         </div>
 
         {/* Edit form */}
         {editing && (
-          <div style={styles.editCard}>
+          <div className="scale-in" style={styles.editCard}>
             <h2 style={styles.editTitle}>Edit Profile</h2>
-            <form onSubmit={handleUpdate} style={styles.form}>
-              <div style={styles.field}>
-                <label style={styles.label}>Full Name</label>
-                <input
-                  value={form.full_name}
-                  onChange={e => setForm({ ...form, full_name: e.target.value })}
-                  style={styles.input}
-                />
+            <form onSubmit={handleUpdate} style={styles.editForm}>
+              <div style={styles.editGrid}>
+                <div style={styles.field}>
+                  <label style={styles.label}>Full Name</label>
+                  <input
+                    value={form.full_name}
+                    onChange={e => setForm({...form, full_name: e.target.value})}
+                    style={styles.input}
+                    placeholder="Your full name"
+                  />
+                </div>
+                <div style={styles.field}>
+                  <label style={styles.label}>Location</label>
+                  <input
+                    value={form.location}
+                    onChange={e => setForm({...form, location: e.target.value})}
+                    style={styles.input}
+                    placeholder="Kozhikode, Kerala"
+                  />
+                </div>
               </div>
               <div style={styles.field}>
                 <label style={styles.label}>Bio</label>
                 <textarea
                   value={form.bio}
-                  onChange={e => setForm({ ...form, bio: e.target.value })}
+                  onChange={e => setForm({...form, bio: e.target.value})}
                   rows={3}
                   style={styles.textarea}
+                  placeholder="Tell the community about yourself and your plants..."
                 />
               </div>
-              <div style={styles.field}>
-                <label style={styles.label}>Location</label>
-                <input
-                  value={form.location}
-                  onChange={e => setForm({ ...form, location: e.target.value })}
-                  placeholder="Kozhikode, Kerala"
-                  style={styles.input}
-                />
-              </div>
-              <button type="submit" style={styles.saveBtn}>Save Changes</button>
+              <button
+                type="submit"
+                disabled={saving}
+                style={saving ? styles.saveBtnDisabled : styles.saveBtn}
+              >
+                {saving ? '⏳ Saving...' : '💾 Save Changes'}
+              </button>
             </form>
           </div>
         )}
 
-        {/* My posts */}
-        <div style={styles.postsSection}>
-          <div style={styles.postsHeader}>
-            <h2 style={styles.postsTitle}>My Posts ({posts.length})</h2>
-            <Link to="/create-post" style={styles.createBtn}>+ Add Post</Link>
-          </div>
-
-          {loading ? (
-            <p style={styles.loading}>Loading your posts...</p>
-          ) : posts.length === 0 ? (
-            <div style={styles.empty}>
-              <p>You haven't posted any plants yet.</p>
-              <Link to="/create-post" style={styles.createBtn}>+ Add Your First Plant</Link>
-            </div>
-          ) : (
-            <div style={styles.grid}>
-              {posts.map(post => (
-                <PostCard key={post.id} post={post} />
-              ))}
-            </div>
-          )}
+        {/* Tabs */}
+        <div style={styles.tabs}>
+          {[
+            { id: 'posts', label: `All Posts (${allPosts.length})` },
+            { id: 'available', label: `Available (${availablePosts.length})` },
+          ].map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              style={{
+                ...styles.tab,
+                background: activeTab === tab.id ? '#16a34a' : '#ffffff',
+                color: activeTab === tab.id ? '#ffffff' : '#374151',
+                boxShadow: activeTab === tab.id
+                  ? '0 4px 12px rgba(22,163,74,0.3)'
+                  : '0 1px 4px rgba(0,0,0,0.06)',
+              }}
+            >
+              {tab.label}
+            </button>
+          ))}
+          <Link to="/create-post" style={styles.addPostBtn}>
+            + Add Plant
+          </Link>
         </div>
+
+        {/* Posts grid */}
+        {loading ? (
+          <div style={styles.skeletonGrid}>
+            {[1,2,3].map(i => (
+              <div key={i} className="skeleton" style={styles.skeleton} />
+            ))}
+          </div>
+        ) : (
+          <>
+            {(activeTab === 'posts' ? allPosts : availablePosts).length === 0 ? (
+              <div style={styles.empty}>
+                <span style={styles.emptyIcon} className="float">🌱</span>
+                <h3 style={styles.emptyTitle}>No plants listed yet</h3>
+                <p style={styles.emptyText}>
+                  Share your first plant with the community!
+                </p>
+                <Link to="/create-post" style={styles.emptyBtn}>
+                  + List Your First Plant
+                </Link>
+              </div>
+            ) : (
+              <div style={styles.grid}>
+                {(activeTab === 'posts' ? allPosts : availablePosts).map((post, i) => (
+                  <div
+                    key={post.id}
+                    className="fade-up card-hover"
+                    style={{ animationDelay: `${i * 0.05}s`, opacity: 0 }}
+                  >
+                    <PostCard post={post} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </div>
+
+      <style>{`
+        .fade-up { animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
+        .scale-in { animation: scaleIn 0.3s cubic-bezier(0.16,1,0.3,1) forwards; }
+        .card-hover { transition: transform 0.3s, box-shadow 0.3s; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(20,83,45,0.1); }
+        .float { animation: float 3s ease-in-out infinite; }
+        .skeleton { background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% auto; animation: shimmer 1.5s linear infinite; border-radius: 16px; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes scaleIn { from{opacity:0;transform:scale(0.97)} to{opacity:1;transform:scale(1)} }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+        @keyframes shimmer { 0%{background-position:-200% center} 100%{background-position:200% center} }
+      `}</style>
     </div>
   )
 }
 
 const styles = {
-  page: { minHeight: '100vh', background: '#f0fdf4', padding: '40px 24px' },
-  container: { maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' },
-  profileCard: {
-    background: '#fff', borderRadius: '16px', padding: '32px',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)', display: 'flex', gap: '24px', alignItems: 'flex-start',
+  page: { minHeight: '100vh', padding: '32px 24px 60px' },
+  container: { maxWidth: '1100px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' },
+
+  profileHero: {
+    background: '#ffffff',
+    borderRadius: '24px',
+    overflow: 'hidden',
+    boxShadow: '0 4px 24px rgba(20,83,45,0.08)',
+    border: '1px solid rgba(20,83,45,0.06)',
+    position: 'relative',
+  },
+  profileBg: {
+    height: '120px',
+    background: 'linear-gradient(135deg, #14532d, #15803d, #22c55e)',
+  },
+  profileContent: {
+    padding: '0 32px 32px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+  },
+  avatarSection: {
+    position: 'relative',
+    width: 'fit-content',
+    marginTop: '-48px',
   },
   avatar: {
-    width: '80px', height: '80px', borderRadius: '50%', background: '#16a34a',
-    color: '#fff', fontSize: '32px', fontWeight: '700',
-    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    width: '96px',
+    height: '96px',
+    borderRadius: '50%',
+    background: 'linear-gradient(135deg, #14532d, #22c55e)',
+    color: '#ffffff',
+    fontSize: '36px',
+    fontWeight: '800',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    border: '4px solid #ffffff',
+    boxShadow: '0 4px 16px rgba(20,83,45,0.2)',
   },
-  profileInfo: { flex: 1 },
-  name: { fontSize: '24px', fontWeight: '800', color: '#111827', marginBottom: '4px' },
-  username: { fontSize: '15px', color: '#16a34a', marginBottom: '4px' },
-  email: { fontSize: '14px', color: '#6b7280', marginBottom: '8px' },
-  bio: { fontSize: '15px', color: '#4b5563', marginBottom: '4px' },
-  location: { fontSize: '14px', color: '#6b7280' },
+  verifiedBadge: {
+    position: 'absolute',
+    bottom: '4px',
+    right: '4px',
+    fontSize: '20px',
+    background: '#ffffff',
+    borderRadius: '50%',
+    width: '28px',
+    height: '28px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
+  },
+  profileInfo: { display: 'flex', flexDirection: 'column', gap: '6px' },
+  profileName: { fontSize: '24px', fontWeight: '800', color: '#111827' },
+  profileUsername: { fontSize: '15px', color: '#16a34a', fontWeight: '600' },
+  profileBio: { fontSize: '15px', color: '#4b5563', lineHeight: '1.6', maxWidth: '500px' },
+  profileMeta: { display: 'flex', gap: '16px', flexWrap: 'wrap' },
+  metaItem: { fontSize: '13px', color: '#9ca3af' },
+  profileStats: {
+    display: 'flex',
+    gap: '24px',
+    background: '#f0fdf4',
+    border: '1px solid #bbf7d0',
+    borderRadius: '14px',
+    padding: '16px 24px',
+    width: 'fit-content',
+    alignItems: 'center',
+  },
+  stat: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' },
+  statNum: { fontSize: '22px', fontWeight: '800', color: '#111827' },
+  statLabel: { fontSize: '12px', color: '#6b7280', fontWeight: '500' },
+  statDivider: { width: '1px', height: '32px', background: '#bbf7d0' },
   editBtn: {
-    background: '#f3f4f6', border: 'none', padding: '8px 16px',
-    borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: '600',
+    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
+    color: '#ffffff',
+    padding: '10px 20px',
+    borderRadius: '50px',
+    fontSize: '14px',
+    fontWeight: '700',
+    cursor: 'pointer',
+    border: 'none',
+    width: 'fit-content',
+    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
   },
-  editCard: { background: '#fff', borderRadius: '16px', padding: '32px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' },
-  editTitle: { fontSize: '20px', fontWeight: '700', marginBottom: '20px', color: '#111827' },
-  form: { display: 'flex', flexDirection: 'column', gap: '16px' },
+  cancelEditBtn: {
+    background: '#f3f4f6',
+    color: '#374151',
+    padding: '10px 20px',
+    borderRadius: '50px',
+    fontSize: '14px',
+    fontWeight: '700',
+    cursor: 'pointer',
+    border: 'none',
+    width: 'fit-content',
+  },
+
+  editCard: {
+    background: '#ffffff',
+    borderRadius: '20px',
+    padding: '32px',
+    boxShadow: '0 4px 24px rgba(20,83,45,0.08)',
+    border: '1px solid rgba(20,83,45,0.06)',
+  },
+  editTitle: { fontSize: '20px', fontWeight: '700', color: '#111827', marginBottom: '20px' },
+  editForm: { display: 'flex', flexDirection: 'column', gap: '16px' },
+  editGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' },
   field: { display: 'flex', flexDirection: 'column', gap: '6px' },
-  label: { fontSize: '14px', fontWeight: '600', color: '#374151' },
-  input: { padding: '12px 16px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '15px', background: '#f9fafb' },
-  textarea: { padding: '12px 16px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '15px', background: '#f9fafb', resize: 'vertical', fontFamily: 'inherit' },
-  saveBtn: { background: '#16a34a', color: '#fff', padding: '12px', borderRadius: '8px', fontSize: '15px', fontWeight: '600', cursor: 'pointer', border: 'none' },
-  postsSection: { background: '#fff', borderRadius: '16px', padding: '32px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' },
-  postsHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' },
-  postsTitle: { fontSize: '20px', fontWeight: '700', color: '#111827' },
-  createBtn: { background: '#16a34a', color: '#fff', padding: '8px 16px', borderRadius: '8px', textDecoration: 'none', fontSize: '14px', fontWeight: '600' },
-  loading: { color: '#6b7280', textAlign: 'center', padding: '40px' },
-  empty: { textAlign: 'center', padding: '40px', color: '#6b7280', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '20px' },
+  label: { fontSize: '13px', fontWeight: '600', color: '#374151' },
+  input: {
+    padding: '12px 14px',
+    border: '1.5px solid #e5e7eb',
+    borderRadius: '10px',
+    fontSize: '15px',
+    background: '#f9fafb',
+    color: '#111827',
+    transition: 'border-color 0.2s',
+  },
+  textarea: {
+    padding: '12px 14px',
+    border: '1.5px solid #e5e7eb',
+    borderRadius: '10px',
+    fontSize: '15px',
+    background: '#f9fafb',
+    color: '#111827',
+    resize: 'vertical',
+    fontFamily: 'inherit',
+    lineHeight: '1.6',
+  },
+  saveBtn: {
+    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
+    color: '#ffffff',
+    padding: '13px',
+    borderRadius: '12px',
+    fontSize: '15px',
+    fontWeight: '700',
+    cursor: 'pointer',
+    border: 'none',
+    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
+  },
+  saveBtnDisabled: {
+    background: '#e5e7eb',
+    color: '#9ca3af',
+    padding: '13px',
+    borderRadius: '12px',
+    fontSize: '15px',
+    fontWeight: '700',
+    cursor: 'not-allowed',
+    border: 'none',
+  },
+
+  tabs: {
+    display: 'flex',
+    gap: '8px',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
+  tab: {
+    padding: '9px 20px',
+    borderRadius: '50px',
+    fontSize: '14px',
+    fontWeight: '600',
+    cursor: 'pointer',
+    border: 'none',
+    transition: 'all 0.2s',
+  },
+  addPostBtn: {
+    marginLeft: 'auto',
+    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
+    color: '#ffffff',
+    padding: '9px 20px',
+    borderRadius: '50px',
+    fontSize: '14px',
+    fontWeight: '700',
+    textDecoration: 'none',
+    boxShadow: '0 4px 12px rgba(22,163,74,0.25)',
+  },
+
+  skeletonGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+    gap: '24px',
+  },
+  skeleton: { height: '300px' },
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+    gap: '24px',
+  },
+  empty: {
+    textAlign: 'center',
+    padding: '80px 24px',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '12px',
+  },
+  emptyIcon: { fontSize: '56px' },
+  emptyTitle: { fontSize: '22px', fontWeight: '700', color: '#111827' },
+  emptyText: { fontSize: '16px', color: '#6b7280' },
+  emptyBtn: {
+    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
+    color: '#ffffff',
+    padding: '12px 24px',
+    borderRadius: '50px',
+    fontSize: '15px',
+    fontWeight: '700',
+    textDecoration: 'none',
+    marginTop: '8px',
+    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
+  },
 }
