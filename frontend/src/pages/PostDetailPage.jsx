@@ -4,6 +4,7 @@ import { postsAPI } from '../api/posts'
 import { chatAPI } from '../api/chat'
 import useAuthStore from '../store/authStore'
 import toast from 'react-hot-toast'
+import ImageGallery from '../components/ImageGallery'
 
 const EXCHANGE_CONFIG = {
   free: { label: 'Free', bg: '#dcfce7', color: '#15803d', icon: '🎁' },
@@ -89,7 +90,11 @@ export default function PostDetailPage() {
           <div className="fade-up" style={styles.imageSection}>
             <div style={styles.imageCard}>
               <div style={styles.imagePlaceholder}>
-                <span style={styles.plantEmoji} className="float">🌿</span>
+                {post.images && post.images.length > 0 ? (
+                  <ImageGallery images={post.images} />
+                ) : (
+                  <span style={styles.plantEmoji} className="float">🌿</span>
+                )}
               </div>
               <div style={styles.imageOverlay}>
                 <div style={{

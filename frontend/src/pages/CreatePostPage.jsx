@@ -2,8 +2,15 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { postsAPI } from '../api/posts'
 import toast from 'react-hot-toast'
+import ImageUploader from '../components/ImageUploader'
 
 const PLANT_TYPES = ['Tropical', 'Succulent', 'Herb', 'Vine', 'Flowering', 'Fern', 'Palm', 'Cactus', 'Other']
+
+const [form, setForm] = useState({
+  title: '', description: '', plant_type: '',
+  exchange_type: 'free', price: '', city: '', state: '',
+  images: [],   // ← add this
+})
 
 const EXCHANGE_OPTIONS = [
   { value: 'free', label: 'Free', icon: '🎁', desc: 'Give it away for free', color: '#16a34a', bg: '#f0fdf4' },
@@ -154,6 +161,16 @@ export default function CreatePostPage() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div style={styles.field}>
+                  <label style={styles.label}>
+                    Photos <span style={{color:'#9ca3af', fontWeight:'400'}}>(optional, up to 5)</span>
+                  </label>
+                  <ImageUploader
+                    onImagesChange={(urls) => setForm({...form, images: urls})}
+                    maxImages={5}
+                  />
                 </div>
 
                 <button

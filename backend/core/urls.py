@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from core.upload_views import ImageUploadView, MultiImageUploadView
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -20,6 +21,8 @@ urlpatterns = [
     path('api/v1/plants/', include('plants.urls')),
     path('api/v1/chat/', include('chat.urls')),
     path('api/v1/location/', include('location.urls')),
+    path('api/v1/upload/image/', ImageUploadView.as_view(), name='upload-image'),
+    path('api/v1/upload/images/', MultiImageUploadView.as_view(), name='upload-images'),
 ]
 
 if settings.DEBUG:

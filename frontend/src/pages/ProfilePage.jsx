@@ -5,6 +5,7 @@ import useAuthStore from '../store/authStore'
 import { Link } from 'react-router-dom'
 import PostCard from '../components/PostCard'
 import toast from 'react-hot-toast'
+import { uploadAPI } from '../api/upload'
 
 export default function ProfilePage() {
   const { user, setUserOnly } = useAuthStore()
@@ -41,6 +42,22 @@ export default function ProfilePage() {
     }
   }
 
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    try {
+      const res = await uploadAPI.uploadImage(file, 'avatars')
+      const updated = await authAPI.updateProfile({
+        ...form,
+        profile_image: res.data.url
+      })
+      setUserOnly(updated.data)
+      toast.success('Profile photo updated! 🌿')
+    } catch {
+      toast.error('Failed to upload photo')
+    }
+  }
+
   const availablePosts = posts.filter(p => p.is_available)
   const allPosts = posts
 
@@ -53,10 +70,26 @@ export default function ProfilePage() {
           <div style={styles.profileBg} />
           <div style={styles.profileContent}>
             <div style={styles.avatarSection}>
-              <div style={styles.avatar}>
-                {user?.username?.[0]?.toUpperCase()}
-              </div>
-              <div style={styles.verifiedBadge}>🌱</div>
+              <label style={{ cursor: 'pointer' }}>
+                <div style={styles.avatar}>
+                  {user?.profile_image ? (
+                    <img
+                      src={user.profile_image}
+                      alt="Profile"
+                      style={styles.avatarImg}
+                    />
+                  ) : (
+                    user?.username?.[0]?.toUpperCase()
+                  )}
+                </div>
+                <div style={styles.verifiedBadge}>📸</div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                  style={{ display: 'none' }}
+                />
+              </label>
             </div>
 
             <div style={styles.profileInfo}>
@@ -440,5 +473,11 @@ const styles = {
     textDecoration: 'none',
     marginTop: '8px',
     boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
+  },
+  avatarImg: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    borderRadius: '50%',
   },
 }

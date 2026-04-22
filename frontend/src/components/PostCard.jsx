@@ -13,9 +13,17 @@ export default function PostCard({ post }) {
     <Link to={`/posts/${post.id}`} style={styles.card} className="card-hover">
       {/* Image area */}
       <div style={styles.imageArea}>
-        <div style={styles.imagePlaceholder}>
-          <span style={styles.plantEmoji}>🌿</span>
-        </div>
+        {post.images && post.images.length > 0 ? (
+          <img
+            src={post.images[0]}
+            alt={post.title}
+            style={styles.realImage}
+          />
+        ) : (
+          <div style={styles.imagePlaceholder}>
+            <span style={styles.plantEmoji}>🌿</span>
+          </div>
+        )}
 
         {/* Badge overlay */}
         <div style={{
@@ -187,5 +195,10 @@ const styles = {
     fontSize: '13px',
     color: '#374151',
     fontWeight: '500',
+  },
+  realImage: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
   },
 }
