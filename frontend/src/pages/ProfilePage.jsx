@@ -45,17 +45,48 @@ export default function ProfilePage() {
   const handleAvatarUpload = async (e) => {
     const file = e.target.files[0]
     if (!file) return
+
+    // compress large images before upload
+    const compressedFile = await compressImage(file, 1200, 0.8)
+
     try {
-      const res = await uploadAPI.uploadImage(file, 'avatars')
+      const res = await uploadAPI.uploadImage(compressedFile, 'avatars')
       const updated = await authAPI.updateProfile({
         ...form,
         profile_image: res.data.url
       })
       setUserOnly(updated.data)
       toast.success('Profile photo updated! 🌿')
-    } catch {
+    } catch (err) {
+      console.error('Upload error:', err.response?.data)
       toast.error('Failed to upload photo')
     }
+  }
+
+  // compress image using canvas
+  const compressImage = (file, maxWidth = 1200, quality = 0.8) => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('2d')
+      const img = new Image()
+      img.onload = () => {
+        let width = img.width
+        let height = img.height
+        if (width > maxWidth) {
+          height = (height * maxWidth) / width
+          width = maxWidth
+        }
+        canvas.width = width
+        canvas.height = height
+        ctx.drawImage(img, 0, 0, width, height)
+        canvas.toBlob(
+          (blob) => resolve(new File([blob], file.name, { type: 'image/jpeg' })),
+          'image/jpeg',
+          quality
+        )
+      }
+      img.src = URL.createObjectURL(file)
+    })
   }
 
   const availablePosts = posts.filter(p => p.is_available)

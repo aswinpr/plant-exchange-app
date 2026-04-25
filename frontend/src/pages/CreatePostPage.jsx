@@ -6,12 +6,6 @@ import ImageUploader from '../components/ImageUploader'
 
 const PLANT_TYPES = ['Tropical', 'Succulent', 'Herb', 'Vine', 'Flowering', 'Fern', 'Palm', 'Cactus', 'Other']
 
-const [form, setForm] = useState({
-  title: '', description: '', plant_type: '',
-  exchange_type: 'free', price: '', city: '', state: '',
-  images: [],   // ← add this
-})
-
 const EXCHANGE_OPTIONS = [
   { value: 'free', label: 'Free', icon: '🎁', desc: 'Give it away for free', color: '#16a34a', bg: '#f0fdf4' },
   { value: 'trade', label: 'Trade', icon: '🔄', desc: 'Exchange for another plant', color: '#1d4ed8', bg: '#eff6ff' },
@@ -25,6 +19,7 @@ export default function CreatePostPage() {
   const [form, setForm] = useState({
     title: '', description: '', plant_type: '',
     exchange_type: 'free', price: '', city: '', state: '',
+    images: [],   
   })
   const [step, setStep] = useState(1)
 
@@ -168,7 +163,7 @@ export default function CreatePostPage() {
                     Photos <span style={{color:'#9ca3af', fontWeight:'400'}}>(optional, up to 5)</span>
                   </label>
                   <ImageUploader
-                    onImagesChange={(urls) => setForm({...form, images: urls})}
+                    onImagesChange={(urls) => setForm(prev => ({...prev, images: urls}))}
                     maxImages={5}
                   />
                 </div>

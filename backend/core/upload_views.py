@@ -1,3 +1,5 @@
+from urllib import request
+import os
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -16,6 +18,8 @@ class ImageUploadView(APIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request):
+        print("FILES:", request.FILES)
+        print("DATA:", request.data)
         file = request.FILES.get('image')
         folder = request.data.get('folder', 'plant-exchange')
 
@@ -25,35 +29,43 @@ class ImageUploadView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # validate file type
-        allowed_types = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg']
-        if file.content_type not in allowed_types:
+        # validate file type — more permissive
+        allowed_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']
+        content_type = file.content_type.lower().strip()
+        
+        print("CONTENT TYPE:", content_type)  # debug
+        
+        if content_type not in allowed_types:
             return Response(
-                {'error': 'Only JPG, PNG and WEBP images are allowed.'},
+                {'error': f'Invalid file type: {content_type}'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # validate file size — max 5MB
-        if file.size > 5 * 1024 * 1024:
+        # validate file size — max 10MB
+        print("FILE SIZE:", file.size)
+        if file.size > 10 * 1024 * 1024:  # 10MB
             return Response(
-                {'error': 'Image size must be under 5MB.'},
+                {'error': 'Image size must be under 10MB.'},
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+        print("CLOUDINARY CONFIG:", {
+            'cloud_name': os.getenv('CLOUDINARY_CLOUD_NAME'),
+            'api_key': os.getenv('CLOUDINARY_API_KEY'),
+            'has_secret': bool(os.getenv('CLOUDINARY_API_SECRET')),
+        })
 
         try:
-            # upload to cloudinary
             result = cloudinary.uploader.upload(
                 file,
                 folder=f'plant-exchange/{folder}',
                 transformation=[
-                    # auto optimize quality
                     {'quality': 'auto:good'},
-                    # limit max size
                     {'width': 1200, 'height': 1200, 'crop': 'limit'},
-                    # convert to webp for smaller size
                     {'fetch_format': 'auto'},
                 ]
             )
+            print("CLOUDINARY RESULT:", result.get('secure_url'))
 
             return Response({
                 'url': result['secure_url'],
