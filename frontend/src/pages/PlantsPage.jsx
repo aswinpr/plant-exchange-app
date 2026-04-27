@@ -74,6 +74,9 @@ export default function PlantsPage() {
     fetchPlants();
   };
 
+  const hasValidImage = (url) =>
+    url && !url.includes("upgrade") && !url.includes("placeholder");
+
   return (
     <div className="nature-bg" style={styles.page}>
       {/* ── Header ──────────────────────────── */}
@@ -90,7 +93,6 @@ export default function PlantsPage() {
             Browse our catalog of {plants.length}+ plants with care guides
           </p>
 
-          {/* Search */}
           <form
             className="fade-up stagger-3"
             onSubmit={handleSearch}
@@ -182,34 +184,42 @@ export default function PlantsPage() {
           </div>
         ) : (
           <div style={styles.grid}>
-            {(plants.length > 0 ? plants : externalResults).map((plant, i) => {
-              const care = CARE_COLORS[plant.care_level] || CARE_COLORS.Easy
-
-  return (
-    <div
-      key={plant.id || plant.perenual_id}   // ✅ FIXED
-      className="fade-up card-hover"
-      style={{
-        ...styles.plantCard,
-        animationDelay: `${i * 0.04}s`,
-        opacity: 0,
-      }}
-      onClick={() => setSelected(plant)}
-    >
-      <div style={styles.plantImageArea}>
-        {plant.image_url && !plant.image_url.includes("upgrade") ? (
-          <img
-            src={plant.image_url}
-            alt={plant.name}
-            style={styles.plantImage}
-            onError={(e) => {
-              e.target.src =
-                "https://via.placeholder.com/300x200?text=Plant"
-            }}
-          />
-        ) : (
-          <div style={styles.plantEmoji}>🌱</div>
-        )}
+            {plants.map((plant, i) => {
+              const care = CARE_COLORS[plant.care_level] || CARE_COLORS.Easy;
+              return (
+                <div
+                  key={plant.id}
+                  className="fade-up card-hover"
+                  style={{
+                    ...styles.plantCard,
+                    animationDelay: `${i * 0.04}s`,
+                    opacity: 0,
+                  }}
+                  onClick={() => setSelected(plant)}
+                >
+                  {/* Image area */}
+                  <div style={styles.plantImageArea}>
+                    {hasValidImage(plant.image_url) ? (
+                      <img
+                        src={plant.image_url}
+                        alt={plant.name}
+                        style={styles.plantImage}
+                        onError={(e) => {
+                          e.target.style.display = "none";
+                          e.target.nextSibling.style.display = "flex";
+                        }}
+                      />
+                    ) : null}
+                    <div
+                      style={{
+                        ...styles.plantEmojiWrapper,
+                        display: hasValidImage(plant.image_url)
+                          ? "none"
+                          : "flex",
+                      }}
+                    >
+                      🌱
+                    </div>
                     <div
                       style={{
                         ...styles.careBadge,
@@ -227,9 +237,10 @@ export default function PlantsPage() {
                   {/* Content */}
                   <div style={styles.plantContent}>
                     <h3 style={styles.plantName}>{plant.name}</h3>
-                    <p style={styles.scientificName}>{plant.scientific_name}</p>
+                    <p style={styles.scientificName}>
+                      {plant.scientific_name}
+                    </p>
                     <p style={styles.plantFamily}>{plant.family}</p>
-
                     <div style={styles.plantDetails}>
                       {plant.water_frequency && (
                         <div style={styles.detailChip}>
@@ -242,11 +253,11 @@ export default function PlantsPage() {
                       )}
                       {plant.sunlight && (
                         <div style={styles.detailChip}>
-                          ☀️ {plant.sunlight.split(" ").slice(0, 2).join(" ")}
+                          ☀️{" "}
+                          {plant.sunlight.split(" ").slice(0, 2).join(" ")}
                         </div>
                       )}
                     </div>
-
                     <div style={styles.plantFooter}>
                       {plant.toxic_to_pets ? (
                         <span style={styles.toxicTag}>⚠️ Toxic to pets</span>
@@ -289,18 +300,31 @@ export default function PlantsPage() {
                     key={plant.perenual_id}
                     className="card-hover"
                     style={styles.externalCard}
+                    onClick={() => setSelected(plant)}
                   >
                     <div style={styles.externalImageArea}>
-                      {plant.image_url &&
-                      !plant.image_url.includes("upgrade") ? (
+                      {hasValidImage(plant.image_url) ? (
                         <img
                           src={plant.image_url}
                           alt={plant.name}
                           style={styles.externalImage}
+                          onError={(e) => {
+                            e.target.style.display = "none";
+                            e.target.nextSibling.style.display = "flex";
+                          }}
                         />
-                      ) : (
-                        <div style={styles.externalPlaceholder}>🌿</div>
-                      )}
+                      ) : null}
+                      <div
+                        style={{
+                          ...styles.plantEmojiWrapper,
+                          display: hasValidImage(plant.image_url)
+                            ? "none"
+                            : "flex",
+                          fontSize: "48px",
+                        }}
+                      >
+                        🌿
+                      </div>
                       <div style={styles.perenualBadge}>Perenual</div>
                     </div>
                     <div style={styles.plantContent}>
@@ -309,7 +333,9 @@ export default function PlantsPage() {
                         {plant.scientific_name}
                       </p>
                       {plant.watering && (
-                        <div style={styles.detailChip}>💧 {plant.watering}</div>
+                        <div style={styles.detailChip}>
+                          💧 {plant.watering}
+                        </div>
                       )}
                     </div>
                   </div>
@@ -322,95 +348,120 @@ export default function PlantsPage() {
 
       {/* ── Plant Detail Modal ───────────────── */}
       {selected && (
-  <div style={styles.overlay} onClick={() => setSelected(null)}>
-    <div
-      style={styles.modal}
-      className="scale-in"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <button style={styles.closeBtn} onClick={() => setSelected(null)}>
-        ✕
-      </button>
+        <div style={styles.overlay} onClick={() => setSelected(null)}>
+          <div
+            style={styles.modal}
+            className="scale-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              style={styles.closeBtn}
+              onClick={() => setSelected(null)}
+            >
+              ✕
+            </button>
 
-      {/* ✅ IMAGE FIXED */}
-      <div style={styles.modalImageArea}>
-        {selected.image_url && !selected.image_url.includes("upgrade") ? (
-          <img
-            src={selected.image_url}
-            alt={selected.name}
-            style={styles.modalImage}
-            onError={(e) => {
-              e.target.src =
-                "https://via.placeholder.com/400x300?text=Plant"
-            }}
-          />
-        ) : (
-          <div style={styles.modalEmoji}>🌱</div>
-        )}
+            {/* Modal image */}
+            <div style={styles.modalImageArea}>
+              {hasValidImage(selected.image_url) ? (
+                <img
+                  src={selected.image_url}
+                  alt={selected.name}
+                  style={styles.modalImage}
+                  onError={(e) => {
+                    e.target.style.display = "none";
+                    e.target.nextSibling.style.display = "flex";
+                  }}
+                />
+              ) : null}
+              <div
+                style={{
+                  fontSize: "64px",
+                  display: hasValidImage(selected.image_url) ? "none" : "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "100%",
+                  height: "100%",
+                  position: "absolute",
+                  inset: 0,
+                  background: "linear-gradient(145deg, #dcfce7, #bbf7d0)",
+                }}
+              >
+                🌱
+              </div>
+              <div
+                style={{
+                  ...styles.modalCareBadge,
+                  background: (
+                    CARE_COLORS[selected.care_level] || CARE_COLORS.Easy
+                  ).bg,
+                  color: (
+                    CARE_COLORS[selected.care_level] || CARE_COLORS.Easy
+                  ).color,
+                }}
+              >
+                {(CARE_COLORS[selected.care_level] || CARE_COLORS.Easy).icon}{" "}
+                {selected.care_level || "Easy"} care
+              </div>
+            </div>
 
-        <div
-          style={{
-            ...styles.modalCareBadge,
-            background:
-              (CARE_COLORS[selected.care_level] || CARE_COLORS.Easy).bg,
-            color:
-              (CARE_COLORS[selected.care_level] || CARE_COLORS.Easy).color,
-          }}
-        >
-          {(CARE_COLORS[selected.care_level] || CARE_COLORS.Easy).icon}{" "}
-          {selected.care_level} care
+            {/* Modal content */}
+            <div style={styles.modalContent}>
+              <h2 style={styles.modalTitle}>{selected.name}</h2>
+              <p style={styles.modalScientific}>{selected.scientific_name}</p>
+              <p style={styles.modalFamily}>{selected.family}</p>
+
+              {selected.description && (
+                <p style={styles.modalDesc}>{selected.description}</p>
+              )}
+
+              <div style={styles.careGrid}>
+                {[
+                  { icon: "☀️", label: "Sunlight", val: selected.sunlight },
+                  {
+                    icon: "💧",
+                    label: "Watering",
+                    val: selected.water_frequency,
+                  },
+                  {
+                    icon: "🌡️",
+                    label: "Temperature",
+                    val: selected.temperature,
+                  },
+                  { icon: "💦", label: "Humidity", val: selected.humidity },
+                ].map(
+                  (item) =>
+                    item.val && (
+                      <div key={item.label} style={styles.careCard}>
+                        <span style={styles.careIcon}>{item.icon}</span>
+                        <div>
+                          <p style={styles.careLabel}>{item.label}</p>
+                          <p style={styles.careVal}>{item.val}</p>
+                        </div>
+                      </div>
+                    )
+                )}
+              </div>
+
+              <div style={styles.modalTags}>
+                {selected.toxic_to_pets ? (
+                  <span style={styles.toxicTag}>⚠️ Toxic to pets</span>
+                ) : (
+                  <span style={styles.safeTag}>✅ Pet safe</span>
+                )}
+                {selected.indoor && (
+                  <span style={styles.indoorTag}>🏠 Indoor plant</span>
+                )}
+                {selected.tags?.map((tag) => (
+                  <span key={tag} style={styles.tag}>
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-
-      {/* ✅ CONTENT INSIDE MODAL (FIXED STRUCTURE) */}
-      <div style={styles.modalContent}>
-        <h2 style={styles.modalTitle}>{selected.name}</h2>
-        <p style={styles.modalScientific}>{selected.scientific_name}</p>
-        <p style={styles.modalFamily}>{selected.family}</p>
-
-        {selected.description && (
-          <p style={styles.modalDesc}>{selected.description}</p>
-        )}
-
-        <div style={styles.careGrid}>
-          {[
-            { icon: "☀️", label: "Sunlight", val: selected.sunlight },
-            { icon: "💧", label: "Watering", val: selected.water_frequency },
-            { icon: "🌡️", label: "Temperature", val: selected.temperature },
-            { icon: "💦", label: "Humidity", val: selected.humidity },
-          ].map(
-            (item) =>
-              item.val && (
-                <div key={item.label} style={styles.careCard}>
-                  <span style={styles.careIcon}>{item.icon}</span>
-                  <div>
-                    <p style={styles.careLabel}>{item.label}</p>
-                    <p style={styles.careVal}>{item.val}</p>
-                  </div>
-                </div>
-              )
-          )}
-        </div>
-
-        <div style={styles.modalTags}>
-          {selected.toxic_to_pets ? (
-            <span style={styles.toxicTag}>⚠️ Toxic to pets</span>
-          ) : (
-            <span style={styles.safeTag}>✅ Pet safe</span>
-          )}
-          {selected.indoor && (
-            <span style={styles.indoorTag}>🏠 Indoor plant</span>
-          )}
-          {selected.tags?.map((tag) => (
-            <span key={tag} style={styles.tag}>
-              #{tag}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  </div>
-)}
+      )}
 
       <style>{`
         .fade-up { animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
@@ -433,7 +484,6 @@ export default function PlantsPage() {
 
 const styles = {
   page: { minHeight: "100vh" },
-
   header: {
     position: "relative",
     background: "linear-gradient(145deg, #14532d, #15803d, #16a34a)",
@@ -538,13 +588,11 @@ const styles = {
     border: "none",
     flexShrink: 0,
   },
-
   container: {
     maxWidth: "1280px",
     margin: "0 auto",
     padding: "32px 24px 60px",
   },
-
   filterRow: {
     display: "flex",
     alignItems: "center",
@@ -573,14 +621,12 @@ const styles = {
     color: "#9ca3af",
     fontWeight: "500",
   },
-
   skeletonGrid: {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
     gap: "20px",
   },
   skeletonCard: { height: "280px" },
-
   empty: {
     textAlign: "center",
     padding: "80px 24px",
@@ -603,13 +649,11 @@ const styles = {
     border: "none",
     marginTop: "8px",
   },
-
   grid: {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
     gap: "20px",
   },
-
   plantCard: {
     background: "#ffffff",
     borderRadius: "16px",
@@ -617,13 +661,6 @@ const styles = {
     border: "1px solid rgba(20,83,45,0.06)",
     boxShadow: "0 2px 8px rgba(20,83,45,0.06)",
   },
-
-  plantImage: {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-  },
-
   plantImageArea: {
     height: "140px",
     background: "linear-gradient(145deg, #dcfce7, #bbf7d0)",
@@ -631,8 +668,24 @@ const styles = {
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
+    overflow: "hidden",
   },
-  plantEmoji: { fontSize: "48px" },
+  plantImage: {
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    position: "absolute",
+    inset: 0,
+  },
+  plantEmojiWrapper: {
+    fontSize: "48px",
+    width: "100%",
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "absolute",
+    inset: 0,
+  },
   careBadge: {
     position: "absolute",
     top: "10px",
@@ -641,6 +694,7 @@ const styles = {
     borderRadius: "50px",
     fontSize: "11px",
     fontWeight: "700",
+    zIndex: 1,
   },
   indoorBadge: {
     position: "absolute",
@@ -652,6 +706,7 @@ const styles = {
     borderRadius: "50px",
     fontSize: "11px",
     fontWeight: "600",
+    zIndex: 1,
   },
   plantContent: {
     padding: "16px",
@@ -660,7 +715,11 @@ const styles = {
     gap: "6px",
   },
   plantName: { fontSize: "15px", fontWeight: "700", color: "#111827" },
-  scientificName: { fontSize: "12px", color: "#9ca3af", fontStyle: "italic" },
+  scientificName: {
+    fontSize: "12px",
+    color: "#9ca3af",
+    fontStyle: "italic",
+  },
   plantFamily: { fontSize: "12px", color: "#6b7280" },
   plantDetails: {
     display: "flex",
@@ -705,7 +764,6 @@ const styles = {
     color: "#16a34a",
     fontWeight: "600",
   },
-
   externalSection: { marginTop: "48px" },
   externalHeader: {
     display: "flex",
@@ -744,9 +802,8 @@ const styles = {
     width: "100%",
     height: "100%",
     objectFit: "cover",
-  },
-  externalPlaceholder: {
-    fontSize: "48px",
+    position: "absolute",
+    inset: 0,
   },
   perenualBadge: {
     position: "absolute",
@@ -758,9 +815,8 @@ const styles = {
     borderRadius: "50px",
     fontSize: "11px",
     fontWeight: "700",
+    zIndex: 1,
   },
-
-  // Modal
   overlay: {
     position: "fixed",
     inset: 0,
@@ -781,18 +837,11 @@ const styles = {
     overflowY: "auto",
     position: "relative",
   },
-
-  modalImage: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-    borderRadius: '24px 24px 0 0',
-  },
   closeBtn: {
     position: "absolute",
     top: "16px",
     right: "16px",
-    background: "#f3f4f6",
+    background: "rgba(255,255,255,0.9)",
     border: "none",
     borderRadius: "50%",
     width: "36px",
@@ -801,21 +850,29 @@ const styles = {
     fontSize: "14px",
     color: "#374151",
     fontWeight: "700",
-    zIndex: 1,
+    zIndex: 10,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
   },
   modalImageArea: {
-    height: "160px",
+    height: "200px",
     background: "linear-gradient(145deg, #dcfce7, #bbf7d0)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
     borderRadius: "24px 24px 0 0",
+    overflow: "hidden",
   },
-  modalEmoji: { fontSize: "64px" },
+  modalImage: {
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    position: "absolute",
+    inset: 0,
+  },
   modalCareBadge: {
     position: "absolute",
     bottom: "16px",
@@ -824,6 +881,8 @@ const styles = {
     borderRadius: "50px",
     fontSize: "13px",
     fontWeight: "700",
+    zIndex: 1,
+    backdropFilter: "blur(8px)",
   },
   modalContent: {
     padding: "24px",
@@ -832,7 +891,11 @@ const styles = {
     gap: "12px",
   },
   modalTitle: { fontSize: "24px", fontWeight: "800", color: "#111827" },
-  modalScientific: { fontSize: "14px", color: "#9ca3af", fontStyle: "italic" },
+  modalScientific: {
+    fontSize: "14px",
+    color: "#9ca3af",
+    fontStyle: "italic",
+  },
   modalFamily: { fontSize: "13px", color: "#6b7280" },
   modalDesc: {
     fontSize: "15px",
