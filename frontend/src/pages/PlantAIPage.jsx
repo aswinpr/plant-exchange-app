@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import toast from 'react-hot-toast'
+import { useWindowSize } from '../hooks/useWindowSize'
 
 const AI_BASE_URL = 'http://localhost:8001'
 
@@ -11,6 +12,7 @@ export default function PlantAIPage() {
   const [loading, setLoading] = useState(false)
   const [dragging, setDragging] = useState(false)
   const fileInputRef = useRef(null)
+  const { isMobile } = useWindowSize()
 
   const handleFile = (file) => {
     if (!file) return
@@ -77,20 +79,39 @@ export default function PlantAIPage() {
   }[label] || '#6b7280')
 
   return (
-    <div className="nature-bg" style={styles.page}>
+    <div
+      className="nature-bg"
+      style={{
+        ...styles.page,
+        padding: isMobile ? '20px 16px 40px' : '40px 24px 60px',
+      }}
+    >
       <div style={styles.container}>
 
         {/* Header */}
         <div className="fade-up" style={styles.header}>
           <div style={styles.headerIcon}>🤖</div>
-          <h1 style={styles.title}>Plant AI</h1>
+          <h1
+            style={{
+              ...styles.title,
+              fontSize: isMobile ? '32px' : '36px',
+            }}
+          >
+            Plant AI
+          </h1>
           <p style={styles.subtitle}>
             Upload a photo to identify your plant or check its health
           </p>
         </div>
 
         {/* Tabs */}
-        <div className="fade-up stagger-1" style={styles.tabs}>
+        <div
+          className="fade-up stagger-1"
+          style={{
+            ...styles.tabs,
+            gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+          }}
+        >
           {[
             { id: 'identify', label: '🌿 Identify Plant', desc: 'What plant is this?' },
             { id: 'disease', label: '🔬 Health Check', desc: 'Is my plant healthy?' },
@@ -120,10 +141,22 @@ export default function PlantAIPage() {
           ))}
         </div>
 
-        <div style={styles.layout}>
+        <div
+          style={{
+            ...styles.layout,
+            gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+          }}
+        >
 
           {/* Upload section */}
-          <div className="fade-up stagger-2" style={styles.uploadSection}>
+          <div
+            className="fade-up stagger-2"
+            style={{
+              ...styles.uploadSection,
+              position: isMobile ? 'relative' : 'sticky',
+              top: isMobile ? 'auto' : '88px',
+            }}
+          >
             <div
               style={{
                 ...styles.dropZone,
@@ -136,7 +169,12 @@ export default function PlantAIPage() {
               onClick={() => !preview && fileInputRef.current?.click()}
             >
               {preview ? (
-                <div style={styles.previewWrapper}>
+                <div
+                  style={{
+                    ...styles.previewWrapper,
+                    height: isMobile ? '240px' : '300px',
+                  }}
+                >
                   <img src={preview} alt="Plant" style={styles.previewImg} />
                   <div style={styles.previewOverlay}>
                     <button
@@ -267,7 +305,12 @@ export default function PlantAIPage() {
 
                 {/* Best match */}
                 {result.best_match && (
-                  <div style={styles.bestMatch}>
+                  <div
+                    style={{
+                      ...styles.bestMatch,
+                      padding: isMobile ? '16px' : '20px 24px',
+                    }}
+                  >
                     <div style={styles.bestMatchHeader}>
                       <span style={styles.bestMatchLabel}>Best Match</span>
                       <div style={{

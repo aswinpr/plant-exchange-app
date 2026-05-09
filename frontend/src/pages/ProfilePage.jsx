@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import PostCard from '../components/PostCard'
 import toast from 'react-hot-toast'
 import { uploadAPI } from '../api/upload'
+import { useWindowSize } from '../hooks/useWindowSize'
 
 export default function ProfilePage() {
   const { user, setUserOnly } = useAuthStore()
@@ -13,6 +14,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
+  const { isMobile } = useWindowSize()
   const [activeTab, setActiveTab] = useState('posts')
   const [form, setForm] = useState({
     full_name: user?.full_name || '',
@@ -93,13 +95,24 @@ export default function ProfilePage() {
   const allPosts = posts
 
   return (
-    <div className="nature-bg" style={styles.page}>
+    <div
+      className="nature-bg"
+      style={{
+        ...styles.page,
+        padding: isMobile ? '20px 16px 40px' : '32px 24px 60px',
+      }}
+    >
       <div style={styles.container}>
 
         {/* Profile hero */}
         <div className="fade-up" style={styles.profileHero}>
           <div style={styles.profileBg} />
-          <div style={styles.profileContent}>
+          <div
+            style={{
+              ...styles.profileContent,
+              padding: isMobile ? '0 0 24px' : '0 32px 32px',
+            }}
+          >
             <div style={styles.avatarSection}>
               <label style={{ cursor: 'pointer' }}>
                 <div style={styles.avatar}>
@@ -139,7 +152,13 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div style={styles.profileStats}>
+            <div
+              style={{
+                ...styles.profileStats,
+                width: isMobile ? '100%' : 'fit-content',
+                justifyContent: isMobile ? 'space-around' : 'flex-start',
+              }}
+            >
               <div style={styles.stat}>
                 <span style={styles.statNum}>{allPosts.length}</span>
                 <span style={styles.statLabel}>Total posts</span>
@@ -172,7 +191,12 @@ export default function ProfilePage() {
           <div className="scale-in" style={styles.editCard}>
             <h2 style={styles.editTitle}>Edit Profile</h2>
             <form onSubmit={handleUpdate} style={styles.editForm}>
-              <div style={styles.editGrid}>
+              <div
+                style={{
+                  ...styles.editGrid,
+                  gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+                }}
+              >
                 <div style={styles.field}>
                   <label style={styles.label}>Full Name</label>
                   <input
@@ -214,7 +238,13 @@ export default function ProfilePage() {
         )}
 
         {/* Tabs */}
-        <div style={styles.tabs}>
+        <div
+          style={{
+            ...styles.tabs,
+            flexDirection: isMobile ? 'column' : 'row',
+            alignItems: isMobile ? 'stretch' : 'center',
+          }}
+        >
           {[
             { id: 'posts', label: `All Posts (${allPosts.length})` },
             { id: 'available', label: `Available (${availablePosts.length})` },
@@ -234,7 +264,14 @@ export default function ProfilePage() {
               {tab.label}
             </button>
           ))}
-          <Link to="/create-post" style={styles.addPostBtn}>
+          <Link
+            to="/create-post"
+            style={{
+              ...styles.addPostBtn,
+              marginLeft: isMobile ? '0' : 'auto',
+              textAlign: 'center',
+            }}
+          >
             + Add Plant
           </Link>
         </div>
@@ -260,7 +297,14 @@ export default function ProfilePage() {
                 </Link>
               </div>
             ) : (
-              <div style={styles.grid}>
+              <div
+                style={{
+                  ...styles.grid,
+                  gridTemplateColumns: isMobile
+                    ? '1fr'
+                    : 'repeat(auto-fill, minmax(300px, 1fr))',
+                }}
+              >
                 {(activeTab === 'posts' ? allPosts : availablePosts).map((post, i) => (
                   <div
                     key={post.id}

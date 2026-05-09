@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { authAPI } from '../api/auth'
 import useAuthStore from '../store/authStore'
+import { useWindowSize } from '../hooks/useWindowSize'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -10,6 +11,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [form, setForm] = useState({ email: '', password: '' })
   const [focused, setFocused] = useState('')
+  const { isMobile } = useWindowSize()
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -31,35 +33,53 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={styles.page}>
+    <div
+      style={{
+        ...styles.page,
+        gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+      }}
+    >
       {/* Left — decorative */}
-      <div style={styles.leftPanel}>
-        <div style={styles.leftContent}>
-          <div style={styles.floatingEmojis}>
-            <span style={{...styles.emoji, top: '10%', left: '15%', animationDelay: '0s'}} className="float">🌿</span>
-            <span style={{...styles.emoji, top: '25%', right: '20%', animationDelay: '0.5s'}} className="float">🌸</span>
-            <span style={{...styles.emoji, top: '50%', left: '10%', animationDelay: '1s'}} className="float">🌱</span>
-            <span style={{...styles.emoji, bottom: '30%', right: '15%', animationDelay: '1.5s'}} className="float">🍃</span>
-            <span style={{...styles.emoji, bottom: '15%', left: '25%', animationDelay: '0.8s'}} className="float">🌺</span>
-          </div>
-          <div style={styles.leftText}>
-            <h2 style={styles.leftTitle}>Welcome back to PlantExchange</h2>
-            <p style={styles.leftSubtitle}>Your community of plant lovers is waiting</p>
-            <div style={styles.leftFeatures}>
-              {['Trade plants with neighbors', 'Discover rare species', 'Connect with growers'].map((f, i) => (
-                <div key={i} style={styles.feature}>
-                  <span style={styles.featureCheck}>✓</span>
-                  <span>{f}</span>
-                </div>
-              ))}
+      {!isMobile && (
+        <div style={styles.leftPanel}>
+          <div style={styles.leftContent}>
+            <div style={styles.floatingEmojis}>
+              <span style={{...styles.emoji, top: '10%', left: '15%', animationDelay: '0s'}} className="float">🌿</span>
+              <span style={{...styles.emoji, top: '25%', right: '20%', animationDelay: '0.5s'}} className="float">🌸</span>
+              <span style={{...styles.emoji, top: '50%', left: '10%', animationDelay: '1s'}} className="float">🌱</span>
+              <span style={{...styles.emoji, bottom: '30%', right: '15%', animationDelay: '1.5s'}} className="float">🍃</span>
+              <span style={{...styles.emoji, bottom: '15%', left: '25%', animationDelay: '0.8s'}} className="float">🌺</span>
+            </div>
+            <div style={styles.leftText}>
+              <h2 style={styles.leftTitle}>Welcome back to PlantExchange</h2>
+              <p style={styles.leftSubtitle}>Your community of plant lovers is waiting</p>
+              <div style={styles.leftFeatures}>
+                {['Trade plants with neighbors', 'Discover rare species', 'Connect with growers'].map((f, i) => (
+                  <div key={i} style={styles.feature}>
+                    <span style={styles.featureCheck}>✓</span>
+                    <span>{f}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Right — form */}
       <div style={styles.rightPanel}>
-        <div style={styles.formCard} className="scale-in">
+        <div
+          className="scale-in"
+          style={{
+            ...styles.formCard,
+            padding: isMobile ? '32px 24px' : '48px 40px',
+            borderRadius: isMobile ? '0' : '24px',
+            boxShadow: isMobile
+              ? 'none'
+              : '0 8px 40px rgba(20,83,45,0.08)',
+            minHeight: isMobile ? '100vh' : 'auto',
+          }}
+        >
           <Link to="/" style={styles.logoLink}>
             <span>🌱</span>
             <span style={styles.logoText}>PlantExchange</span>

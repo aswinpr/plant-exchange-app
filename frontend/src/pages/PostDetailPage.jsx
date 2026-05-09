@@ -5,6 +5,7 @@ import { chatAPI } from '../api/chat'
 import useAuthStore from '../store/authStore'
 import toast from 'react-hot-toast'
 import ImageGallery from '../components/ImageGallery'
+import { useWindowSize } from '../hooks/useWindowSize'
 
 const EXCHANGE_CONFIG = {
   free: { label: 'Free', bg: '#dcfce7', color: '#15803d', icon: '🎁' },
@@ -20,6 +21,7 @@ export default function PostDetailPage() {
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
   const [contacting, setContacting] = useState(false)
+  const { isMobile } = useWindowSize()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -84,12 +86,30 @@ export default function PostDetailPage() {
           <span style={styles.breadcrumbCurrent}>{post.title}</span>
         </div>
 
-        <div style={styles.layout}>
+        <div
+          style={{
+            ...styles.layout,
+            gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+            gap: isMobile ? '16px' : '40px',
+          }}
+        >
 
           {/* ── Left: Image ───────────────────── */}
-          <div className="fade-up" style={styles.imageSection}>
+          <div
+            className="fade-up"
+            style={{
+              ...styles.imageSection,
+              position: isMobile ? 'relative' : 'sticky',
+              top: isMobile ? 'auto' : '88px',
+            }}
+          >
             <div style={styles.imageCard}>
-              <div style={styles.imagePlaceholder}>
+              <div
+                style={{
+                  ...styles.imagePlaceholder,
+                  height: isMobile ? '240px' : '380px',
+                }}
+              >
                 {post.images && post.images.length > 0 ? (
                   <ImageGallery images={post.images} />
                 ) : (

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { postsAPI } from '../api/posts'
 import toast from 'react-hot-toast'
 import ImageUploader from '../components/ImageUploader'
+import { useWindowSize } from '../hooks/useWindowSize'
 
 const PLANT_TYPES = ['Tropical', 'Succulent', 'Herb', 'Vine', 'Flowering', 'Fern', 'Palm', 'Cactus', 'Other']
 
@@ -16,12 +17,15 @@ export default function CreatePostPage() {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [focused, setFocused] = useState('')
+
+  const { isMobile } = useWindowSize()
   const [form, setForm] = useState({
     title: '', description: '', plant_type: '',
     exchange_type: 'free', price: '', city: '', state: '',
     images: [],   
   })
   const [step, setStep] = useState(1)
+  
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -93,7 +97,13 @@ export default function CreatePostPage() {
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div style={styles.formCard} className="scale-in">
+          <div
+            className="scale-in"
+            style={{
+              ...styles.formCard,
+              padding: isMobile ? '24px 20px' : '40px',
+            }}
+          >
 
             {/* Step 1 — Plant Info */}
             {step === 1 && (
@@ -264,7 +274,12 @@ export default function CreatePostPage() {
                   Help nearby plant lovers find your listing
                 </p>
 
-                <div style={styles.locationGrid}>
+                <div
+                  style={{
+                    ...styles.locationGrid,
+                    gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+                  }}
+                >
                   <div style={styles.field}>
                     <label style={styles.label}>City</label>
                     <div style={inputStyle('city')}>

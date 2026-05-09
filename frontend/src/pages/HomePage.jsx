@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { postsAPI } from '../api/posts'
 import PostCard from '../components/PostCard'
 import toast from 'react-hot-toast'
+import { useWindowSize } from '../hooks/useWindowSize'
 
 const PLANT_TYPES = ['All', 'Tropical', 'Succulent', 'Herb', 'Vine', 'Flowering', 'Fern', 'Palm', 'Cactus']
 
@@ -14,6 +15,8 @@ export default function HomePage() {
   const [plantType, setPlantType] = useState('')
   const [total, setTotal] = useState(0)
   const heroRef = useRef(null)
+
+  const { isMobile } = useWindowSize()
 
   const fetchPosts = async (params = {}) => {
     setLoading(true)
@@ -56,7 +59,15 @@ export default function HomePage() {
     <div className="nature-bg" style={styles.page}>
 
       {/* ── Hero ─────────────────────────────── */}
-      <div style={styles.hero} ref={heroRef}>
+      <div
+        style={{
+          ...styles.hero,
+          padding: isMobile
+            ? '60px 16px 80px'
+            : '80px 24px 100px',
+        }}
+        ref={heroRef}
+      >
         {/* Background decoration */}
         <div style={styles.heroBg}>
           <div style={styles.heroOrb1} />
@@ -69,7 +80,14 @@ export default function HomePage() {
             🌿 Community Plant Exchange
           </div>
 
-          <h1 className="fade-up stagger-1" style={styles.heroTitle}>
+          <h1
+            className="fade-up stagger-1"
+            style={{
+              ...styles.heroTitle,
+              fontSize: isMobile ? '32px' : '52px',
+              letterSpacing: isMobile ? '-0.5px' : '-1px',
+            }}
+          >
             Find & Share
             <span style={styles.heroTitleAccent}> Plants </span>
             You Love
@@ -84,7 +102,11 @@ export default function HomePage() {
           <form
             onSubmit={handleSearch}
             className="fade-up stagger-3"
-            style={styles.searchForm}
+            style={{
+              ...styles.searchForm,
+              flexDirection: isMobile ? 'column' : 'row',
+              gap: '8px',
+            }}
           >
             <div style={styles.searchInputWrapper}>
               <span style={styles.searchIcon}>🔍</span>
@@ -121,6 +143,7 @@ export default function HomePage() {
           </form>
 
           {/* Stats */}
+          {!isMobile && (
           <div className="fade-up stagger-4" style={styles.stats}>
             <div style={styles.stat}>
               <span style={styles.statNum}>{total}</span>
@@ -137,6 +160,7 @@ export default function HomePage() {
               <span style={styles.statLabel}>Free to join</span>
             </div>
           </div>
+          )}
         </div>
       </div>
 
@@ -170,7 +194,14 @@ export default function HomePage() {
 
       {/* ── Posts grid ───────────────────────── */}
       <div style={styles.main}>
-        <div style={styles.mainHeader}>
+        <div
+          style={{
+            ...styles.mainHeader,
+            flexDirection: isMobile ? 'column' : 'row',
+            alignItems: isMobile ? 'flex-start' : 'center',
+            gap: isMobile ? '16px' : '0',
+          }}
+        >
           <div>
             <h2 style={styles.mainTitle}>
               {loading ? 'Loading...' : `${total} plant${total !== 1 ? 's' : ''} available`}
@@ -204,7 +235,14 @@ export default function HomePage() {
             </Link>
           </div>
         ) : (
-          <div style={styles.grid}>
+          <div
+            style={{
+              ...styles.grid,
+              gridTemplateColumns: isMobile
+                ? '1fr'
+                : 'repeat(auto-fill, minmax(300px, 1fr))',
+            }}
+          >
             {posts.map((post, i) => (
               <div
                 key={post.id}
@@ -219,7 +257,14 @@ export default function HomePage() {
       </div>
 
       {/* ── CTA Banner ───────────────────────── */}
-      <div style={styles.ctaBanner}>
+      <div
+        style={{
+          ...styles.ctaBanner,
+          padding: isMobile ? '32px 24px' : '48px',
+          margin: isMobile ? '0 16px 32px' : '0 24px 40px',
+          flexDirection: isMobile ? 'column' : 'row',
+        }}
+      >
         <div style={styles.ctaContent}>
           <h2 style={styles.ctaTitle}>Have a plant to share?</h2>
           <p style={styles.ctaText}>
@@ -569,4 +614,6 @@ const styles = {
     top: '50%',
     transform: 'translateY(-50%)',
   },
+
+  
 }

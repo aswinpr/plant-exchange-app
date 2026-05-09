@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { chatAPI } from '../api/chat'
 import useAuthStore from '../store/authStore'
 import toast from 'react-hot-toast'
+import { useWindowSize } from '../hooks/useWindowSize'
 
 export default function ChatPage() {
   const { user } = useAuthStore()
@@ -11,9 +12,11 @@ export default function ChatPage() {
   const [newMessage, setNewMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [showMessages, setShowMessages] = useState(false)
   const wsRef = useRef(null)
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
+  const { isMobile } = useWindowSize()
 
   useEffect(() => {
     chatAPI.getConversations()
@@ -107,208 +110,232 @@ export default function ChatPage() {
 
   return (
     <div style={styles.page}>
-      <div style={styles.chatLayout}>
+      <div
+        style={{
+          ...styles.chatLayout,
+          gridTemplateColumns: isMobile ? '1fr' : '320px 1fr',
+        }}
+      >
 
         {/* ── Sidebar ───────────────────────── */}
-        <div style={styles.sidebar}>
-          {/* Sidebar header */}
-          <div style={styles.sidebarHeader}>
-            <h2 style={styles.sidebarTitle}>Messages</h2>
-            <span style={styles.convCount}>{conversations.length}</span>
-          </div>
+        {(!isMobile || !showMessages) && (
+          <div style={styles.sidebar}>
+            {/* Sidebar header */}
+            <div style={styles.sidebarHeader}>
+              <h2 style={styles.sidebarTitle}>Messages</h2>
+              <span style={styles.convCount}>{conversations.length}</span>
+            </div>
 
-          {/* Conversation list */}
-          <div style={styles.convList}>
-            {conversations.length === 0 ? (
-              <div style={styles.emptyConv}>
-                <span style={styles.emptyConvIcon} className="float">💬</span>
-                <p style={styles.emptyConvTitle}>No conversations yet</p>
-                <p style={styles.emptyConvText}>
-                  Contact a plant owner to start chatting
+            {/* Conversation list */}
+            <div style={styles.convList}>
+              {conversations.length === 0 ? (
+                <div style={styles.emptyConv}>
+                  <span style={styles.emptyConvIcon} className="float">💬</span>
+                  <p style={styles.emptyConvTitle}>No conversations yet</p>
+                  <p style={styles.emptyConvText}>
+                    Contact a plant owner to start chatting
+                  </p>
+                </div>
+              ) : (
+                conversations.map(conv => {
+                  const other = getOtherParticipant(conv)
+                  const isSelected = selectedConv?.id === conv.id
+                  return (
+                    <div
+                      key={conv.id}
+                      onClick={() => {
+                        setSelectedConv(conv)
+                        if (isMobile) setShowMessages(true)
+                      }}
+                      style={{
+                        ...styles.convItem,
+                        background: isSelected
+                          ? 'linear-gradient(135deg, #f0fdf4, #dcfce7)'
+                          : 'transparent',
+                        borderLeft: isSelected
+                          ? '3px solid #16a34a'
+                          : '3px solid transparent',
+                      }}
+                    >
+                      <div style={styles.convAvatar}>
+                        {other?.username?.[0]?.toUpperCase()}
+                      </div>
+                      <div style={styles.convInfo}>
+                        <div style={styles.convTopRow}>
+                          <p style={styles.convName}>
+                            {other?.full_name || other?.username}
+                          </p>
+                          <span style={styles.convTime}>
+                            {conv.updated_at ? formatDate(conv.updated_at) : ''}
+                          </span>
+                        </div>
+                        <p style={styles.convLastMsg}>
+                          {conv.last_message || 'Say hello! 👋'}
+                        </p>
+                      </div>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+          </div>
+        )}
+
+        
+
+        {/* ── Main chat area ────────────────── */}
+        {(!isMobile || showMessages) && (
+          <div style={styles.mainArea}>
+            {!selectedConv ? (
+              <div style={styles.noConv}>
+                <div style={styles.noConvIcon} className="float">💬</div>
+                <h3 style={styles.noConvTitle}>Select a conversation</h3>
+                <p style={styles.noConvText}>
+                  Choose a conversation from the left to start chatting
                 </p>
+                <div style={styles.noConvHint}>
+                  <span>💡</span>
+                  <span>
+                    You can start a conversation by clicking
+                    "Contact Owner" on any plant post
+                  </span>
+                </div>
               </div>
             ) : (
-              conversations.map(conv => {
-                const other = getOtherParticipant(conv)
-                const isSelected = selectedConv?.id === conv.id
-                return (
-                  <div
-                    key={conv.id}
-                    onClick={() => setSelectedConv(conv)}
-                    style={{
-                      ...styles.convItem,
-                      background: isSelected
-                        ? 'linear-gradient(135deg, #f0fdf4, #dcfce7)'
-                        : 'transparent',
-                      borderLeft: isSelected
-                        ? '3px solid #16a34a'
-                        : '3px solid transparent',
-                    }}
+              <>
+                {isMobile && showMessages && (
+                  <button
+                    onClick={() => setShowMessages(false)}
+                    style={styles.backBtn}
                   >
-                    <div style={styles.convAvatar}>
-                      {other?.username?.[0]?.toUpperCase()}
+                    ← Back to chats
+                  </button>
+                )}
+
+                {/* Chat header */}
+                <div style={styles.chatHeader}>
+                  <div style={styles.chatHeaderLeft}>
+                    <div style={styles.chatAvatar}>
+                      {getOtherParticipant(selectedConv)?.username?.[0]?.toUpperCase()}
                     </div>
-                    <div style={styles.convInfo}>
-                      <div style={styles.convTopRow}>
-                        <p style={styles.convName}>
-                          {other?.full_name || other?.username}
-                        </p>
-                        <span style={styles.convTime}>
-                          {conv.updated_at ? formatDate(conv.updated_at) : ''}
-                        </span>
-                      </div>
-                      <p style={styles.convLastMsg}>
-                        {conv.last_message || 'Say hello! 👋'}
+                    <div>
+                      <p style={styles.chatHeaderName}>
+                        {getOtherParticipant(selectedConv)?.full_name ||
+                        getOtherParticipant(selectedConv)?.username}
+                      </p>
+                      <p style={styles.chatHeaderStatus}>
+                        <span style={styles.statusDot} />
+                        Active now
                       </p>
                     </div>
                   </div>
-                )
-              })
-            )}
-          </div>
-        </div>
-
-        {/* ── Main chat area ────────────────── */}
-        <div style={styles.mainArea}>
-          {!selectedConv ? (
-            <div style={styles.noConv}>
-              <div style={styles.noConvIcon} className="float">💬</div>
-              <h3 style={styles.noConvTitle}>Select a conversation</h3>
-              <p style={styles.noConvText}>
-                Choose a conversation from the left to start chatting
-              </p>
-              <div style={styles.noConvHint}>
-                <span>💡</span>
-                <span>
-                  You can start a conversation by clicking
-                  "Contact Owner" on any plant post
-                </span>
-              </div>
-            </div>
-          ) : (
-            <>
-              {/* Chat header */}
-              <div style={styles.chatHeader}>
-                <div style={styles.chatHeaderLeft}>
-                  <div style={styles.chatAvatar}>
-                    {getOtherParticipant(selectedConv)?.username?.[0]?.toUpperCase()}
-                  </div>
-                  <div>
-                    <p style={styles.chatHeaderName}>
-                      {getOtherParticipant(selectedConv)?.full_name ||
-                       getOtherParticipant(selectedConv)?.username}
-                    </p>
-                    <p style={styles.chatHeaderStatus}>
-                      <span style={styles.statusDot} />
-                      Active now
-                    </p>
+                  <div style={styles.chatHeaderRight}>
+                    <span style={styles.chatHeaderPlant}>🌱</span>
                   </div>
                 </div>
-                <div style={styles.chatHeaderRight}>
-                  <span style={styles.chatHeaderPlant}>🌱</span>
-                </div>
-              </div>
 
-              {/* Messages */}
-              <div style={styles.messagesList}>
-                {messages.length === 0 ? (
-                  <div style={styles.noMessages}>
-                    <span style={styles.noMessagesIcon}>👋</span>
-                    <p style={styles.noMessagesText}>
-                      Say hello to{' '}
-                      {getOtherParticipant(selectedConv)?.username}!
-                    </p>
-                  </div>
-                ) : (
-                  messages.map((msg, idx) => {
-                    const isMine = msg.sender?.id === user?.id ||
-                                   msg.sender === user?.id
-                    const showDate = idx === 0 ||
-                      new Date(messages[idx-1]?.created_at).toDateString() !==
-                      new Date(msg.created_at).toDateString()
+                {/* Messages */}
+                <div style={styles.messagesList}>
+                  {messages.length === 0 ? (
+                    <div style={styles.noMessages}>
+                      <span style={styles.noMessagesIcon}>👋</span>
+                      <p style={styles.noMessagesText}>
+                        Say hello to{' '}
+                        {getOtherParticipant(selectedConv)?.username}!
+                      </p>
+                    </div>
+                  ) : (
+                    messages.map((msg, idx) => {
+                      const isMine = msg.sender?.id === user?.id ||
+                                    msg.sender === user?.id
+                      const showDate = idx === 0 ||
+                        new Date(messages[idx-1]?.created_at).toDateString() !==
+                        new Date(msg.created_at).toDateString()
 
-                    return (
-                      <div key={msg.id || idx}>
-                        {showDate && (
-                          <div style={styles.dateSeparator}>
-                            <span style={styles.dateSeparatorLine} />
-                            <span style={styles.dateSeparatorText}>
-                              {formatDate(msg.created_at)}
-                            </span>
-                            <span style={styles.dateSeparatorLine} />
-                          </div>
-                        )}
-                        <div style={{
-                          ...styles.msgWrapper,
-                          justifyContent: isMine ? 'flex-end' : 'flex-start',
-                          marginBottom: '4px',
-                        }}>
-                          {!isMine && (
-                            <div style={styles.msgAvatar}>
-                              {getOtherParticipant(selectedConv)?.username?.[0]?.toUpperCase()}
+                      return (
+                        <div key={msg.id || idx}>
+                          {showDate && (
+                            <div style={styles.dateSeparator}>
+                              <span style={styles.dateSeparatorLine} />
+                              <span style={styles.dateSeparatorText}>
+                                {formatDate(msg.created_at)}
+                              </span>
+                              <span style={styles.dateSeparatorLine} />
                             </div>
                           )}
                           <div style={{
-                            ...styles.bubble,
-                            background: isMine
-                              ? 'linear-gradient(135deg, #16a34a, #22c55e)'
-                              : '#ffffff',
-                            color: isMine ? '#ffffff' : '#111827',
-                            borderRadius: isMine
-                              ? '18px 18px 4px 18px'
-                              : '18px 18px 18px 4px',
-                            boxShadow: isMine
-                              ? '0 4px 12px rgba(22,163,74,0.3)'
-                              : '0 2px 8px rgba(0,0,0,0.06)',
+                            ...styles.msgWrapper,
+                            justifyContent: isMine ? 'flex-end' : 'flex-start',
+                            marginBottom: '4px',
                           }}>
-                            <p style={styles.bubbleText}>{msg.content}</p>
-                            <p style={{
-                              ...styles.bubbleTime,
-                              color: isMine
-                                ? 'rgba(255,255,255,0.65)'
-                                : '#9ca3af',
+                            {!isMine && (
+                              <div style={styles.msgAvatar}>
+                                {getOtherParticipant(selectedConv)?.username?.[0]?.toUpperCase()}
+                              </div>
+                            )}
+                            <div style={{
+                              ...styles.bubble,
+                              background: isMine
+                                ? 'linear-gradient(135deg, #16a34a, #22c55e)'
+                                : '#ffffff',
+                              color: isMine ? '#ffffff' : '#111827',
+                              borderRadius: isMine
+                                ? '18px 18px 4px 18px'
+                                : '18px 18px 18px 4px',
+                              boxShadow: isMine
+                                ? '0 4px 12px rgba(22,163,74,0.3)'
+                                : '0 2px 8px rgba(0,0,0,0.06)',
                             }}>
-                              {formatTime(msg.created_at)}
-                              {isMine && ' ✓'}
-                            </p>
+                              <p style={styles.bubbleText}>{msg.content}</p>
+                              <p style={{
+                                ...styles.bubbleTime,
+                                color: isMine
+                                  ? 'rgba(255,255,255,0.65)'
+                                  : '#9ca3af',
+                              }}>
+                                {formatTime(msg.created_at)}
+                                {isMine && ' ✓'}
+                              </p>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )
-                  })
-                )}
-                <div ref={messagesEndRef} />
-              </div>
-
-              {/* Input area */}
-              <div style={styles.inputArea}>
-                <div style={styles.inputWrapper}>
-                  <input
-                    ref={inputRef}
-                    value={newMessage}
-                    onChange={e => setNewMessage(e.target.value)}
-                    onKeyPress={handleKeyPress}
-                    placeholder="Type a message..."
-                    style={styles.messageInput}
-                  />
-                  <button
-                    onClick={sendMessage}
-                    disabled={!newMessage.trim() || sending}
-                    style={newMessage.trim()
-                      ? styles.sendBtn
-                      : styles.sendBtnDisabled
-                    }
-                  >
-                    <span style={styles.sendIcon}>→</span>
-                  </button>
+                      )
+                    })
+                  )}
+                  <div ref={messagesEndRef} />
                 </div>
-                <p style={styles.inputHint}>
-                  Press Enter to send
-                </p>
-              </div>
-            </>
-          )}
-        </div>
+
+                {/* Input area */}
+                <div style={styles.inputArea}>
+                  <div style={styles.inputWrapper}>
+                    <input
+                      ref={inputRef}
+                      value={newMessage}
+                      onChange={e => setNewMessage(e.target.value)}
+                      onKeyPress={handleKeyPress}
+                      placeholder="Type a message..."
+                      style={styles.messageInput}
+                    />
+                    <button
+                      onClick={sendMessage}
+                      disabled={!newMessage.trim() || sending}
+                      style={newMessage.trim()
+                        ? styles.sendBtn
+                        : styles.sendBtnDisabled
+                      }
+                    >
+                      <span style={styles.sendIcon}>→</span>
+                    </button>
+                  </div>
+                  <p style={styles.inputHint}>
+                    Press Enter to send
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+        
       </div>
 
       <style>{`
@@ -622,6 +649,18 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+  },
+  backBtn: {
+    background: 'none',
+    border: 'none',
+    color: '#16a34a',
+    fontSize: '15px',
+    fontWeight: '700',
+    padding: '12px 20px',
+    cursor: 'pointer',
+    borderBottom: '1px solid #f0fdf4',
+    textAlign: 'left',
+    width: '100%',
   },
   sendIcon: { fontSize: '16px', color: '#ffffff', fontWeight: '700' },
   inputHint: { fontSize: '11px', color: '#9ca3af', paddingLeft: '4px' },
