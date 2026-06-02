@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { useWindowSize } from '../hooks/useWindowSize'
 
-const AI_BASE_URL = 'http://localhost:8001'
+const AI_BASE_URL = import.meta.env.VITE_AI_URL || 'http://localhost:8001'
 
 export default function PlantAIPage() {
   const [activeTab, setActiveTab] = useState('identify')
