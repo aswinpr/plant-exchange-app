@@ -1,7 +1,12 @@
 import axios from 'axios'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
-console.log("API URL:", import.meta.env.VITE_API_URL)
+if (!import.meta.env.VITE_API_URL) {
+  console.warn(
+    'VITE_API_URL is not set. Falling back to localhost. Set VITE_API_URL in Railway or in frontend/.env.production for live deploys.'
+  )
+}
+console.log('API URL:', import.meta.env.VITE_API_URL)
 
 const api = axios.create({
   baseURL: API_BASE_URL,
