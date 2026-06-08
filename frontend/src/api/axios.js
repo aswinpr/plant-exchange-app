@@ -1,10 +1,8 @@
 import axios from 'axios'
 
-// const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
-// console.log("API URL:", import.meta.env.VITE_API_URL);
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
+console.log("API URL:", import.meta.env.VITE_API_URL);
 
-const API_BASE_URL =
-  "https://plant-exchange-app-production.up.railway.app/api/v1";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
