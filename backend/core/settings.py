@@ -13,7 +13,7 @@ DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
 ALLOWED_HOSTS = os.getenv(
     'ALLOWED_HOSTS',
-    'localhost,127.0.0.1'
+    'localhost,127.0.0.1,plant-exchange-app-production.up.railway.app'
 ).split(',')
 
 # Security settings for production
@@ -22,10 +22,6 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = False  # Railway handles SSL
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    CORS_ALLOWED_ORIGINS = os.getenv(
-        'CORS_ALLOWED_ORIGINS',
-        'http://localhost:5173'
-    ).split(',')
 
 # ── Applications ──────────────────────────────────
 DJANGO_APPS = [
@@ -138,8 +134,10 @@ CHANNEL_LAYERS = {
 
 # ── CORS ───────────────────────────────────────────
 CORS_ALLOWED_ORIGINS = os.getenv(
-    'CORS_ALLOWED_ORIGINS', 'http://localhost:5173'
+    'CORS_ALLOWED_ORIGINS',
+    'http://localhost:5173,https://plantxchange.up.railway.app'
 ).split(',')
+
 CORS_ALLOW_CREDENTIALS = True
 
 # ── Password validation ────────────────────────────
