@@ -1,6 +1,10 @@
 import axios from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
+// const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
+const API_BASE_URL = 'https://plant-exchange-app-production.up.railway.app/api/v1'
+
+console.log('TEST API URL:', API_BASE_URL)
+console.log('ENV:', import.meta.env.VITE_API_URL)
 
 if (!import.meta.env.VITE_API_URL) {
   console.warn('VITE_API_URL is not set. Falling back to localhost. Set VITE_API_URL in Railway or in frontend/.env.production for live deploys.')
