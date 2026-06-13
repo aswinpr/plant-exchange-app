@@ -20,11 +20,17 @@ export default function HomePage() {
 
   const fetchPosts = async (params = {}) => {
     setLoading(true)
+
     try {
       const res = await postsAPI.list(params)
+
+      console.log("API RESPONSE", res.data)
+
       setPosts(res.data.results)
       setTotal(res.data.total)
-    } catch {
+
+    } catch (err) {
+      console.error(err)
       toast.error('Failed to load posts')
     } finally {
       setLoading(false)
