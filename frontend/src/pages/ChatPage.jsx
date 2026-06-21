@@ -4,6 +4,9 @@ import useAuthStore from '../store/authStore'
 import toast from 'react-hot-toast'
 import { useWindowSize } from '../hooks/useWindowSize'
 
+const WS_BASE_URL =
+  import.meta.env.VITE_WS_URL || 'ws://localhost:8000'
+
 export default function ChatPage() {
   const { user } = useAuthStore()
   const [conversations, setConversations] = useState([])
@@ -36,46 +39,76 @@ export default function ChatPage() {
       .then(res => setMessages(res.data))
       .catch(() => toast.error('Failed to load messages'))
 
-    if (wsRef.current) wsRef.current.close()
+    if (wsRef.current) {
+      wsRef.current.close()
+    }
 
-    const ws = new WebSocket(`ws://localhost:8000/ws/chat/${selectedConv.id}/`)
+    const ws = new WebSocket(
+      `${WS_BASE_URL}/ws/chat/${selectedConv.id}/`
+    )
 
-    ws.onopen = () => console.log('Connected')
+    ws.onopen = () => {
+      console.log('Chat websocket connected')
+    }
 
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data)
+
       if (data.type === 'chat_message') {
-        setMessages(prev => [...prev, {
-          id: data.message_id,
-          content: data.message,
-          sender: { id: data.sender_id },
-          created_at: data.timestamp,
-          is_read: false,
-        }])
-        setConversations(prev => prev.map(c =>
-          c.id === selectedConv.id
-            ? { ...c, last_message: data.message }
-            : c
-        ))
+        setMessages(prev => [
+          ...prev,
+          {
+            id: data.message_id,
+            content: data.message,
+            sender: { id: data.sender_id },
+            created_at: data.timestamp,
+            is_read: false,
+          }
+        ])
+
+        setConversations(prev =>
+          prev.map(c =>
+            c.id === selectedConv.id
+              ? { ...c, last_message: data.message }
+              : c
+          )
+        )
       }
     }
 
-    ws.onerror = () => toast.error('Connection error')
+    ws.onerror = (err) => {
+      console.error('WebSocket error:', err)
+      toast.error('Connection error')
+    }
+
+    ws.onclose = (event) => {
+      console.log('Chat websocket closed', event.code, event.reason)
+    }
+
     wsRef.current = ws
-    return () => ws.close()
+
+    return () => {
+      ws.close()
+    }
   }, [selectedConv])
 
   const sendMessage = () => {
     if (!newMessage.trim() || !wsRef.current) return
+
     if (wsRef.current.readyState !== WebSocket.OPEN) {
       toast.error('Connection lost. Refresh the page.')
       return
     }
+
     setSending(true)
-    wsRef.current.send(JSON.stringify({
-      message: newMessage.trim(),
-      sender_id: user.id,
-    }))
+
+    wsRef.current.send(
+      JSON.stringify({
+        message: newMessage.trim(),
+        sender_id: user.id,
+      })
+    )
+
     setNewMessage('')
     setSending(false)
     inputRef.current?.focus()
@@ -120,13 +153,11 @@ export default function ChatPage() {
         {/* ── Sidebar ───────────────────────── */}
         {(!isMobile || !showMessages) && (
           <div style={styles.sidebar}>
-            {/* Sidebar header */}
             <div style={styles.sidebarHeader}>
               <h2 style={styles.sidebarTitle}>Messages</h2>
               <span style={styles.convCount}>{conversations.length}</span>
             </div>
 
-            {/* Conversation list */}
             <div style={styles.convList}>
               {conversations.length === 0 ? (
                 <div style={styles.emptyConv}>
@@ -140,6 +171,7 @@ export default function ChatPage() {
                 conversations.map(conv => {
                   const other = getOtherParticipant(conv)
                   const isSelected = selectedConv?.id === conv.id
+
                   return (
                     <div
                       key={conv.id}
@@ -160,6 +192,7 @@ export default function ChatPage() {
                       <div style={styles.convAvatar}>
                         {other?.username?.[0]?.toUpperCase()}
                       </div>
+
                       <div style={styles.convInfo}>
                         <div style={styles.convTopRow}>
                           <p style={styles.convName}>
@@ -169,6 +202,7 @@ export default function ChatPage() {
                             {conv.updated_at ? formatDate(conv.updated_at) : ''}
                           </span>
                         </div>
+
                         <p style={styles.convLastMsg}>
                           {conv.last_message || 'Say hello! 👋'}
                         </p>
@@ -180,8 +214,6 @@ export default function ChatPage() {
             </div>
           </div>
         )}
-
-        
 
         {/* ── Main chat area ────────────────── */}
         {(!isMobile || showMessages) && (
@@ -212,7 +244,6 @@ export default function ChatPage() {
                   </button>
                 )}
 
-                {/* Chat header */}
                 <div style={styles.chatHeader}>
                   <div style={styles.chatHeaderLeft}>
                     <div style={styles.chatAvatar}>
@@ -221,7 +252,7 @@ export default function ChatPage() {
                     <div>
                       <p style={styles.chatHeaderName}>
                         {getOtherParticipant(selectedConv)?.full_name ||
-                        getOtherParticipant(selectedConv)?.username}
+                          getOtherParticipant(selectedConv)?.username}
                       </p>
                       <p style={styles.chatHeaderStatus}>
                         <span style={styles.statusDot} />
@@ -234,7 +265,6 @@ export default function ChatPage() {
                   </div>
                 </div>
 
-                {/* Messages */}
                 <div style={styles.messagesList}>
                   {messages.length === 0 ? (
                     <div style={styles.noMessages}>
@@ -246,11 +276,13 @@ export default function ChatPage() {
                     </div>
                   ) : (
                     messages.map((msg, idx) => {
-                      const isMine = msg.sender?.id === user?.id ||
-                                    msg.sender === user?.id
-                      const showDate = idx === 0 ||
-                        new Date(messages[idx-1]?.created_at).toDateString() !==
-                        new Date(msg.created_at).toDateString()
+                      const isMine =
+                        msg.sender?.id === user?.id || msg.sender === user?.id
+
+                      const showDate =
+                        idx === 0 ||
+                        new Date(messages[idx - 1]?.created_at).toDateString() !==
+                          new Date(msg.created_at).toDateString()
 
                       return (
                         <div key={msg.id || idx}>
@@ -263,36 +295,44 @@ export default function ChatPage() {
                               <span style={styles.dateSeparatorLine} />
                             </div>
                           )}
-                          <div style={{
-                            ...styles.msgWrapper,
-                            justifyContent: isMine ? 'flex-end' : 'flex-start',
-                            marginBottom: '4px',
-                          }}>
+
+                          <div
+                            style={{
+                              ...styles.msgWrapper,
+                              justifyContent: isMine ? 'flex-end' : 'flex-start',
+                              marginBottom: '4px',
+                            }}
+                          >
                             {!isMine && (
                               <div style={styles.msgAvatar}>
                                 {getOtherParticipant(selectedConv)?.username?.[0]?.toUpperCase()}
                               </div>
                             )}
-                            <div style={{
-                              ...styles.bubble,
-                              background: isMine
-                                ? 'linear-gradient(135deg, #16a34a, #22c55e)'
-                                : '#ffffff',
-                              color: isMine ? '#ffffff' : '#111827',
-                              borderRadius: isMine
-                                ? '18px 18px 4px 18px'
-                                : '18px 18px 18px 4px',
-                              boxShadow: isMine
-                                ? '0 4px 12px rgba(22,163,74,0.3)'
-                                : '0 2px 8px rgba(0,0,0,0.06)',
-                            }}>
+
+                            <div
+                              style={{
+                                ...styles.bubble,
+                                background: isMine
+                                  ? 'linear-gradient(135deg, #16a34a, #22c55e)'
+                                  : '#ffffff',
+                                color: isMine ? '#ffffff' : '#111827',
+                                borderRadius: isMine
+                                  ? '18px 18px 4px 18px'
+                                  : '18px 18px 18px 4px',
+                                boxShadow: isMine
+                                  ? '0 4px 12px rgba(22,163,74,0.3)'
+                                  : '0 2px 8px rgba(0,0,0,0.06)',
+                              }}
+                            >
                               <p style={styles.bubbleText}>{msg.content}</p>
-                              <p style={{
-                                ...styles.bubbleTime,
-                                color: isMine
-                                  ? 'rgba(255,255,255,0.65)'
-                                  : '#9ca3af',
-                              }}>
+                              <p
+                                style={{
+                                  ...styles.bubbleTime,
+                                  color: isMine
+                                    ? 'rgba(255,255,255,0.65)'
+                                    : '#9ca3af',
+                                }}
+                              >
                                 {formatTime(msg.created_at)}
                                 {isMine && ' ✓'}
                               </p>
@@ -305,7 +345,6 @@ export default function ChatPage() {
                   <div ref={messagesEndRef} />
                 </div>
 
-                {/* Input area */}
                 <div style={styles.inputArea}>
                   <div style={styles.inputWrapper}>
                     <input
@@ -335,7 +374,6 @@ export default function ChatPage() {
             )}
           </div>
         )}
-        
       </div>
 
       <style>{`
@@ -378,7 +416,6 @@ const styles = {
     border: '1px solid rgba(20,83,45,0.08)',
   },
 
-  // Sidebar
   sidebar: {
     background: '#ffffff',
     display: 'flex',
@@ -457,7 +494,6 @@ const styles = {
     whiteSpace: 'nowrap',
   },
 
-  // Main area
   mainArea: {
     background: '#fafaf9',
     display: 'flex',
