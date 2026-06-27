@@ -127,13 +127,16 @@ SIMPLE_JWT = {
 }
 
 # ── Channel Layers (Redis) ─────────────────────────
-REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+REDIS_URL = os.getenv("REDIS_URL")
 
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [REDIS_URL],
+            "hosts": [{
+                "address": REDIS_URL,
+                "ssl": True,
+            }],
         },
     },
 }
