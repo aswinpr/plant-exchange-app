@@ -83,7 +83,14 @@ class PlantSearchPerenualView(APIView):
             )
             return Response(response.json())
         except Exception as e:
+            import traceback
+
+            traceback.print_exc()
+
             return Response(
-                {'error': 'AI service unavailable.', 'detail': str(e)},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE
+                {
+                    "error": str(e),
+                    "type": str(type(e))
+                },
+                status=503
             )

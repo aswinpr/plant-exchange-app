@@ -27,27 +27,70 @@ export default function PlantsPage() {
 
   const fetchPlants = async (params = {}) => {
     setLoading(true);
+
     try {
       const res = await plantsAPI.list(params);
-      setPlants(res.data.results);
-    } catch {
-      toast.error("Failed to load plants");
+
+      const localPlants = res.data.results || [];
+
+      // Show local plants if available
+      if (localPlants.length > 0) {
+        setPlants(localPlants);
+        setExternalResults([]);
+        return;
+      }
+
+      // Determine search term for Perenual
+      const query =
+        params.search?.trim() ||
+        search.trim() ||
+        "plant"; // default category
+
+      console.log("Loading Perenual:", query);
+
+      const external = await plantsAPI.searchPerenual(query);
+
+      console.log("PERENUAL:", external.data);
+
+      setPlants([]);
+      setExternalResults(external.data.results || []);
+    } catch (err) {
+      console.error(err);
+
+      setPlants([]);
+      setExternalResults([]);
+
+      toast.error("Unable to load plants.");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchPlants();
+    fetchPlants({
+      search: "plant",
+    });
   }, []);
 
   const searchExternal = async (q) => {
     if (!q.trim()) return;
+
     setExternalLoading(true);
+
     try {
       const res = await plantsAPI.searchPerenual(q);
+
+      console.log("PERENUAL RESPONSE:", res.data);
+
       setExternalResults(res.data.results || []);
-    } catch {
+    } catch (err) {
+      console.error("PERENUAL ERROR:", err);
+
+      if (err.response) {
+        console.log(err.response.status);
+        console.log(err.response.data);
+      }
+
       setExternalResults([]);
     } finally {
       setExternalLoading(false);
@@ -56,9 +99,12 @@ export default function PlantsPage() {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    fetchPlants({ search, care_level: careLevel, indoor: indoor || undefined });
-    if (search.trim()) searchExternal(search);
-    else setExternalResults([]);
+
+    fetchPlants({
+      search,
+      care_level: careLevel,
+      indoor: indoor || undefined,
+    });
   };
 
   const handleCareFilter = (val) => {
@@ -70,7 +116,6 @@ export default function PlantsPage() {
     setSearch("");
     setCareLevel("");
     setIndoor("");
-    setExternalResults([]);
     fetchPlants();
   };
 
@@ -90,7 +135,7 @@ export default function PlantsPage() {
             Discover Plants
           </h1>
           <p className="fade-up stagger-2" style={styles.headerSubtitle}>
-            Browse our catalog of {plants.length}+ plants with care guides
+            Browse our catalog of {plants.length || externalResults.length}+ plants with care guides
           </p>
 
           <form
@@ -160,7 +205,8 @@ export default function PlantsPage() {
             ))}
           </div>
           <span style={styles.resultCount}>
-            {plants.length} result{plants.length !== 1 ? "s" : ""}
+            {plants.length + externalResults.length} result
+            {plants.length + externalResults.length !== 1 ? "s" : ""}
           </span>
         </div>
 
@@ -184,11 +230,16 @@ export default function PlantsPage() {
           </div>
         ) : (
           <div style={styles.grid}>
-            {plants.map((plant, i) => {
-              const care = CARE_COLORS[plant.care_level] || CARE_COLORS.Easy;
+            {[...plants, ...externalResults].map((plant, i) => {
+              const isExternal = !!plant.perenual_id;
+
+              const care = isExternal
+                ? { bg: "#EEF2FF", color: "#4338CA", icon: "🌿" }
+                : CARE_COLORS[plant.care_level] || CARE_COLORS.Easy;
+
               return (
                 <div
-                  key={plant.id}
+                  key={plant.id || plant.perenual_id}
                   className="fade-up card-hover"
                   style={{
                     ...styles.plantCard,
@@ -197,7 +248,7 @@ export default function PlantsPage() {
                   }}
                   onClick={() => setSelected(plant)}
                 >
-                  {/* Image area */}
+                  {/* Image */}
                   <div style={styles.plantImageArea}>
                     {hasValidImage(plant.image_url) ? (
                       <img
@@ -210,6 +261,7 @@ export default function PlantsPage() {
                         }}
                       />
                     ) : null}
+
                     <div
                       style={{
                         ...styles.plantEmojiWrapper,
@@ -218,8 +270,9 @@ export default function PlantsPage() {
                           : "flex",
                       }}
                     >
-                      🌱
+                      {isExternal ? "🌿" : "🌱"}
                     </div>
+
                     <div
                       style={{
                         ...styles.careBadge,
@@ -227,9 +280,12 @@ export default function PlantsPage() {
                         color: care.color,
                       }}
                     >
-                      {care.icon} {plant.care_level}
+                      {isExternal
+                        ? "🌐 Perenual"
+                        : `${care.icon} ${plant.care_level}`}
                     </div>
-                    {plant.indoor && (
+
+                    {!isExternal && plant.indoor && (
                       <div style={styles.indoorBadge}>🏠 Indoor</div>
                     )}
                   </div>
@@ -237,34 +293,46 @@ export default function PlantsPage() {
                   {/* Content */}
                   <div style={styles.plantContent}>
                     <h3 style={styles.plantName}>{plant.name}</h3>
+
                     <p style={styles.scientificName}>
                       {plant.scientific_name}
                     </p>
-                    <p style={styles.plantFamily}>{plant.family}</p>
+
+                    {!isExternal && (
+                      <p style={styles.plantFamily}>{plant.family}</p>
+                    )}
+
                     <div style={styles.plantDetails}>
-                      {plant.water_frequency && (
+                      {(plant.water_frequency || plant.watering) && (
                         <div style={styles.detailChip}>
-                          💧{" "}
-                          {plant.water_frequency
-                            .split(" ")
-                            .slice(0, 3)
-                            .join(" ")}
+                          💧 {plant.water_frequency || plant.watering}
                         </div>
                       )}
+
                       {plant.sunlight && (
                         <div style={styles.detailChip}>
                           ☀️{" "}
-                          {plant.sunlight.split(" ").slice(0, 2).join(" ")}
+                          {Array.isArray(plant.sunlight)
+                            ? plant.sunlight.join(", ")
+                            : plant.sunlight}
                         </div>
                       )}
                     </div>
+
                     <div style={styles.plantFooter}>
-                      {plant.toxic_to_pets ? (
-                        <span style={styles.toxicTag}>⚠️ Toxic to pets</span>
+                      {isExternal ? (
+                        <span style={styles.viewMore}>
+                          View details →
+                        </span>
+                      ) : plant.toxic_to_pets ? (
+                        <span style={styles.toxicTag}>
+                          ⚠️ Toxic to pets
+                        </span>
                       ) : (
-                        <span style={styles.safeTag}>✅ Pet safe</span>
+                        <span style={styles.safeTag}>
+                          ✅ Pet safe
+                        </span>
                       )}
-                      <span style={styles.viewMore}>View care guide →</span>
                     </div>
                   </div>
                 </div>
@@ -273,77 +341,6 @@ export default function PlantsPage() {
           </div>
         )}
 
-        {/* External results */}
-        {search && (externalResults.length > 0 || externalLoading) && (
-          <div style={styles.externalSection}>
-            <div style={styles.externalHeader}>
-              <h2 style={styles.externalTitle}>
-                🌐 More from Perenual database
-              </h2>
-              <span style={styles.externalBadge}>External</span>
-            </div>
-
-            {externalLoading ? (
-              <div style={styles.skeletonGrid}>
-                {[1, 2, 3, 4].map((i) => (
-                  <div
-                    key={i}
-                    className="skeleton"
-                    style={styles.skeletonCard}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div style={styles.grid}>
-                {externalResults.map((plant) => (
-                  <div
-                    key={plant.perenual_id}
-                    className="card-hover"
-                    style={styles.externalCard}
-                    onClick={() => setSelected(plant)}
-                  >
-                    <div style={styles.externalImageArea}>
-                      {hasValidImage(plant.image_url) ? (
-                        <img
-                          src={plant.image_url}
-                          alt={plant.name}
-                          style={styles.externalImage}
-                          onError={(e) => {
-                            e.target.style.display = "none";
-                            e.target.nextSibling.style.display = "flex";
-                          }}
-                        />
-                      ) : null}
-                      <div
-                        style={{
-                          ...styles.plantEmojiWrapper,
-                          display: hasValidImage(plant.image_url)
-                            ? "none"
-                            : "flex",
-                          fontSize: "48px",
-                        }}
-                      >
-                        🌿
-                      </div>
-                      <div style={styles.perenualBadge}>Perenual</div>
-                    </div>
-                    <div style={styles.plantContent}>
-                      <h3 style={styles.plantName}>{plant.name}</h3>
-                      <p style={styles.scientificName}>
-                        {plant.scientific_name}
-                      </p>
-                      {plant.watering && (
-                        <div style={styles.detailChip}>
-                          💧 {plant.watering}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* ── Plant Detail Modal ───────────────── */}
