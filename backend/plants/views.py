@@ -67,7 +67,8 @@ class PlantSearchPerenualView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        query = request.query_params.get('q', '')
+        query = request.query_params.get("q", "")
+        page = request.query_params.get("page", 1)
         if not query:
             return Response(
                 {'error': 'Search query required. Use ?q=plantname'},
@@ -77,9 +78,12 @@ class PlantSearchPerenualView(APIView):
         ai_service_url = os.getenv('AI_SERVICE_URL', 'http://ai:8001')
         try:
             response = httpx.get(
-                f'{ai_service_url}/plants/search',
-                params={'q': query},
-                timeout=10.0
+                f"{ai_service_url}/plants/search",
+                params={
+                    "q": query,
+                    "page": page,
+                },
+                timeout=10.0,
             )
             return Response(response.json())
         except Exception as e:

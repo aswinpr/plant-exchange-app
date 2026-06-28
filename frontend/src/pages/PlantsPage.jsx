@@ -24,6 +24,10 @@ export default function PlantsPage() {
   const [selected, setSelected] = useState(null);
   const [externalResults, setExternalResults] = useState([]);
   const [externalLoading, setExternalLoading] = useState(false);
+  const [externalPage, setExternalPage] = useState(1);
+  const [externalTotal, setExternalTotal] = useState(0);
+
+const totalPages = Math.ceil(externalTotal / 30);
 
   const fetchPlants = async (params = {}) => {
     setLoading(true);
@@ -48,12 +52,18 @@ export default function PlantsPage() {
 
       console.log("Loading Perenual:", query);
 
-      const external = await plantsAPI.searchPerenual(query);
+      const page = params.page || 1;
+      const external = await plantsAPI.searchPerenual(
+          query,
+          page
+      );
 
       console.log("PERENUAL:", external.data);
 
       setPlants([]);
       setExternalResults(external.data.results || []);
+      setExternalTotal(external.data.total || 0);
+      setExternalPage(external.data.page || 1);
     } catch (err) {
       console.error(err);
 
@@ -72,17 +82,19 @@ export default function PlantsPage() {
     });
   }, []);
 
-  const searchExternal = async (q) => {
+  const searchExternal = async (q, page = 1) => {
     if (!q.trim()) return;
 
     setExternalLoading(true);
 
     try {
-      const res = await plantsAPI.searchPerenual(q);
+      const res = await plantsAPI.searchPerenual(q, page);
 
       console.log("PERENUAL RESPONSE:", res.data);
 
       setExternalResults(res.data.results || []);
+      setExternalTotal(res.data.total || 0);
+      setExternalPage(res.data.page || page);
     } catch (err) {
       console.error("PERENUAL ERROR:", err);
 
@@ -99,7 +111,7 @@ export default function PlantsPage() {
 
   const handleSearch = (e) => {
     e.preventDefault();
-
+    setExternalPage(1);
     fetchPlants({
       search,
       care_level: careLevel,
@@ -116,6 +128,7 @@ export default function PlantsPage() {
     setSearch("");
     setCareLevel("");
     setIndoor("");
+    setExternalPage(1);
     fetchPlants();
   };
 
@@ -341,7 +354,24 @@ export default function PlantsPage() {
           </div>
         )}
 
-      </div>
+      
+        {externalResults.length > 0 && totalPages > 1 && (
+          <div style={{display:"flex",justifyContent:"center",gap:"12px",marginTop:"24px"}}>
+            <button disabled={externalPage===1} onClick={()=>{
+              const p=externalPage-1;
+              searchExternal(search || "plant", p);
+            }}>Previous</button>
+
+            <span>Page {externalPage} of {totalPages}</span>
+
+            <button disabled={externalPage===totalPages} onClick={()=>{
+              const p=externalPage+1;
+              searchExternal(search || "plant", p);
+            }}>Next</button>
+          </div>
+        )}
+
+</div>
 
       {/* ── Plant Detail Modal ───────────────── */}
       {selected && (
