@@ -23,7 +23,7 @@ export default function LoginPage() {
     try {
       const res = await authAPI.login(form)
       setUser(res.data.user, res.data.tokens)
-      toast.success('Welcome back! 🌿')
+      toast.success('Welcome back!')
       navigate('/')
     } catch (err) {
       toast.error(err.response?.data?.error || 'Login failed')
@@ -43,12 +43,7 @@ export default function LoginPage() {
       {!isMobile && (
         <div style={styles.leftPanel}>
           <div style={styles.leftContent}>
-            <div style={styles.floatingEmojis}>
-              <span style={{...styles.emoji, top: '10%', left: '15%', animationDelay: '0s'}} className="float">🌿</span>
-              <span style={{...styles.emoji, top: '25%', right: '20%', animationDelay: '0.5s'}} className="float">🌸</span>
-              <span style={{...styles.emoji, top: '50%', left: '10%', animationDelay: '1s'}} className="float">🌱</span>
-              <span style={{...styles.emoji, bottom: '30%', right: '15%', animationDelay: '1.5s'}} className="float">🍃</span>
-              <span style={{...styles.emoji, bottom: '15%', left: '25%', animationDelay: '0.8s'}} className="float">🌺</span>
+            <div style={styles.leftContent}>
             </div>
             <div style={styles.leftText}>
               <h2 style={styles.leftTitle}>Welcome back to PlantExchange</h2>
@@ -81,7 +76,6 @@ export default function LoginPage() {
           }}
         >
           <Link to="/" style={styles.logoLink}>
-            <span>🌱</span>
             <span style={styles.logoText}>PlantExchange</span>
           </Link>
 
@@ -96,7 +90,6 @@ export default function LoginPage() {
                 borderColor: focused === 'email' ? '#16a34a' : '#e5e7eb',
                 boxShadow: focused === 'email' ? '0 0 0 3px rgba(22,163,74,0.1)' : 'none',
               }}>
-                <span style={styles.inputIcon}>📧</span>
                 <input
                   type="email"
                   name="email"
@@ -118,7 +111,6 @@ export default function LoginPage() {
                 borderColor: focused === 'password' ? '#16a34a' : '#e5e7eb',
                 boxShadow: focused === 'password' ? '0 0 0 3px rgba(22,163,74,0.1)' : 'none',
               }}>
-                <span style={styles.inputIcon}>🔒</span>
                 <input
                   type="password"
                   name="password"
@@ -140,7 +132,6 @@ export default function LoginPage() {
             >
               {loading ? (
                 <span style={styles.btnLoading}>
-                  <span className="spin" style={styles.spinner}>⏳</span>
                   Signing in...
                 </span>
               ) : 'Sign In →'}

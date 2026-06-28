@@ -25,7 +25,7 @@ export default function RegisterPage() {
     try {
       const res = await authAPI.register(form)
       setUser(res.data.user, res.data.tokens)
-      toast.success('Welcome to PlantExchange! 🌱')
+      toast.success('Welcome to PlantExchange!')
       navigate('/')
     } catch (err) {
       const errors = err.response?.data
@@ -46,10 +46,10 @@ export default function RegisterPage() {
   })
 
   const FIELDS = [
-    { name: 'full_name', label: 'Full Name', icon: '👤', placeholder: 'Aswin PR', type: 'text', required: false },
-    { name: 'username', label: 'Username', icon: '🌿', placeholder: 'aswin', type: 'text', required: true },
-    { name: 'email', label: 'Email', icon: '📧', placeholder: 'you@example.com', type: 'email', required: true },
-    { name: 'password', label: 'Password', icon: '🔒', placeholder: 'Min 8 characters', type: 'password', required: true, minLength: 8 },
+    { name: 'full_name', label: 'Full Name', placeholder: 'Aswin PR', type: 'text', required: false },
+    { name: 'username', label: 'Username', placeholder: 'aswin', type: 'text', required: true },
+    { name: 'email', label: 'Email', placeholder: 'you@example.com', type: 'email', required: true },
+    { name: 'password', label: 'Password', placeholder: 'Min 8 characters', type: 'password', required: true, minLength: 8 },
   ]
 
   return (
@@ -64,22 +64,6 @@ export default function RegisterPage() {
       {isMobile && (
         <div style={styles.leftPanel}>
           <div style={styles.leftContent}>
-            <div style={styles.floatingEmojis}>
-              {['🌿','🌸','🌱','🍃','🌺','🌻','🌾'].map((e, i) => (
-                <span
-                  key={i}
-                  className="float"
-                  style={{
-                    ...styles.emoji,
-                    top: `${10 + i * 12}%`,
-                    left: i % 2 === 0 ? '10%' : 'auto',
-                    right: i % 2 !== 0 ? '10%' : 'auto',
-                    animationDelay: `${i * 0.3}s`,
-                    fontSize: `${24 + (i % 3) * 8}px`,
-                  }}
-                >{e}</span>
-              ))}
-            </div>
             <div style={styles.leftText}>
               <h2 style={styles.leftTitle}>Join the PlantExchange Community</h2>
               <p style={styles.leftSubtitle}>
@@ -87,15 +71,12 @@ export default function RegisterPage() {
               </p>
               <div style={styles.statsRow}>
                 <div style={styles.statItem}>
-                  <span style={styles.statNum}>🌱</span>
                   <span style={styles.statLabel}>Free to join</span>
                 </div>
                 <div style={styles.statItem}>
-                  <span style={styles.statNum}>🤝</span>
                   <span style={styles.statLabel}>Trade locally</span>
                 </div>
                 <div style={styles.statItem}>
-                  <span style={styles.statNum}>🔍</span>
                   <span style={styles.statLabel}>AI plant ID</span>
                 </div>
               </div>
@@ -120,7 +101,6 @@ export default function RegisterPage() {
           }}
         >
           <Link to="/" style={styles.logoLink}>
-            <span>🌱</span>
             <span style={styles.logoText}>PlantExchange</span>
           </Link>
 
@@ -132,7 +112,6 @@ export default function RegisterPage() {
               <div key={field.name} style={styles.field}>
                 <label style={styles.label}>{field.label}</label>
                 <div style={inputStyle(field.name)}>
-                  <span style={styles.inputIcon}>{field.icon}</span>
                   <input
                     type={field.type}
                     name={field.name}
@@ -154,7 +133,7 @@ export default function RegisterPage() {
               disabled={loading}
               style={loading ? styles.btnDisabled : styles.btn}
             >
-              {loading ? '⏳ Creating account...' : '🌱 Create Account →'}
+              {loading ? 'Creating account...' : 'Create Account →'}
             </button>
           </form>
 

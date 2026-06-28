@@ -83,7 +83,7 @@ export default function HomePage() {
 
         <div style={styles.heroContent}>
           <div className="fade-up" style={styles.heroBadge}>
-            🌿 Community Plant Exchange
+            Community Plant Exchange
           </div>
 
           <h1
@@ -231,7 +231,7 @@ export default function HomePage() {
           </div>
         ) : posts.length === 0 ? (
           <div style={styles.empty}>
-            <div style={styles.emptyIcon} className="float">🌱</div>
+            <div style={styles.emptyIcon} className="float"></div>
             <h3 style={styles.emptyTitle}>No plants found</h3>
             <p style={styles.emptyText}>
               Be the first to share a plant in your community!
@@ -280,7 +280,7 @@ export default function HomePage() {
             Start Sharing Today →
           </Link>
         </div>
-        <div style={styles.ctaDecor}>🌿</div>
+        <div style={styles.ctaDecor}></div>
       </div>
     </div>
   )

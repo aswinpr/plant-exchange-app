@@ -136,7 +136,7 @@ export default function ChatPage() {
 
   if (loading) return (
     <div style={styles.loadingPage}>
-      <div style={styles.loadingSpinner} className="spin">🌿</div>
+      <div style={styles.loadingSpinner} className="spin"></div>
       <p>Loading messages...</p>
     </div>
   )
@@ -161,7 +161,7 @@ export default function ChatPage() {
             <div style={styles.convList}>
               {conversations.length === 0 ? (
                 <div style={styles.emptyConv}>
-                  <span style={styles.emptyConvIcon} className="float">💬</span>
+                  <span style={styles.emptyConvIcon} className="float"></span>
                   <p style={styles.emptyConvTitle}>No conversations yet</p>
                   <p style={styles.emptyConvText}>
                     Contact a plant owner to start chatting
@@ -220,7 +220,7 @@ export default function ChatPage() {
           <div style={styles.mainArea}>
             {!selectedConv ? (
               <div style={styles.noConv}>
-                <div style={styles.noConvIcon} className="float">💬</div>
+                <div style={styles.noConvIcon} className="float"></div>
                 <h3 style={styles.noConvTitle}>Select a conversation</h3>
                 <p style={styles.noConvText}>
                   Choose a conversation from the left to start chatting
@@ -261,7 +261,7 @@ export default function ChatPage() {
                     </div>
                   </div>
                   <div style={styles.chatHeaderRight}>
-                    <span style={styles.chatHeaderPlant}>🌱</span>
+                    <span style={styles.chatHeaderPlant}></span>
                   </div>
                 </div>
 

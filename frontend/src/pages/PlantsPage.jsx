@@ -142,7 +142,7 @@ const totalPages = Math.ceil(externalTotal / 30);
         <div style={styles.headerBg} />
         <div style={styles.headerContent}>
           <div className="fade-up" style={styles.headerBadge}>
-            🌿 Plant Encyclopedia
+            Plant Encyclopedia
           </div>
           <h1 className="fade-up stagger-1" style={styles.headerTitle}>
             Discover Plants
@@ -157,7 +157,7 @@ const totalPages = Math.ceil(externalTotal / 30);
             style={styles.searchForm}
           >
             <div style={styles.searchInputWrapper}>
-              <span>🔍</span>
+              <span></span>
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -180,8 +180,8 @@ const totalPages = Math.ceil(externalTotal / 30);
               style={styles.searchSelect}
             >
               <option value="">All plants</option>
-              <option value="true">🏠 Indoor</option>
-              <option value="false">🌤️ Outdoor</option>
+              <option value="true">Indoor</option>
+              <option value="false">Outdoor</option>
             </select>
             <button type="submit" style={styles.searchBtn}>
               Search

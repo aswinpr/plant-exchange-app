@@ -44,7 +44,7 @@ export default function NearbyPage() {
       })
       setNearby(res.data.results)
       if (res.data.results.length === 0) {
-        toast('No plants found nearby. Try increasing the radius.', { icon: '🌱' })
+        toast('No plants found nearby. Try increasing the radius.', { icon: '' })
       }
     } catch {
       toast.error('Failed to fetch nearby posts')
@@ -79,7 +79,7 @@ export default function NearbyPage() {
   return (
     <div style={styles.page}>
       <div style={styles.container}>
-        <h1 style={styles.title}>📍 Plants Near You</h1>
+        <h1 style={styles.title}>Plants Near You</h1>
         <p style={styles.subtitle}>
           Find plants available for exchange in your area
         </p>
@@ -91,7 +91,7 @@ export default function NearbyPage() {
               <h3 style={styles.locationTitle}>Your Location</h3>
               {coords ? (
                 <p style={styles.coordsText}>
-                  📍 {coords.latitude.toFixed(4)}, {coords.longitude.toFixed(4)}
+                  {coords.latitude.toFixed(4)}, {coords.longitude.toFixed(4)}
                 </p>
               ) : (
                 <p style={styles.coordsHint}>
@@ -162,7 +162,7 @@ export default function NearbyPage() {
                 <div key={post.id} style={styles.postWrapper}>
                   <PostCard post={post} />
                   <div style={styles.distanceBadge}>
-                    📍 {post.distance_km} km away
+                    {post.distance_km} km away
                   </div>
                 </div>
               ))}
@@ -180,7 +180,7 @@ export default function NearbyPage() {
           </div>
         ) : (
           <div style={styles.prompt}>
-            <p style={styles.promptIcon}>🗺️</p>
+            <p style={styles.promptIcon}></p>
             <p>Detect your location to find nearby plants</p>
           </div>
         )}

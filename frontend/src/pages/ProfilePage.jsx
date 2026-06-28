@@ -35,7 +35,7 @@ export default function ProfilePage() {
     try {
       const res = await authAPI.updateProfile(form)
       setUserOnly(res.data)
-      toast.success('Profile updated! 🌿')
+      toast.success('Profile updated!')
       setEditing(false)
     } catch {
       toast.error('Failed to update')
@@ -58,7 +58,7 @@ export default function ProfilePage() {
         profile_image: res.data.url
       })
       setUserOnly(updated.data)
-      toast.success('Profile photo updated! 🌿')
+      toast.success('Profile photo updated!')
     } catch (err) {
       console.error('Upload error:', err.response?.data)
       toast.error('Failed to upload photo')
@@ -126,7 +126,7 @@ export default function ProfilePage() {
                     user?.username?.[0]?.toUpperCase()
                   )}
                 </div>
-                <div style={styles.verifiedBadge}>📸</div>
+                <div style={styles.verifiedBadge}></div>
                 <input
                   type="file"
                   accept="image/*"
@@ -181,7 +181,7 @@ export default function ProfilePage() {
               onClick={() => setEditing(!editing)}
               style={editing ? styles.cancelEditBtn : styles.editBtn}
             >
-              {editing ? '✕ Cancel' : '✏️ Edit Profile'}
+              {editing ? 'Cancel' : 'Edit Profile'}
             </button>
           </div>
         </div>
@@ -287,7 +287,7 @@ export default function ProfilePage() {
           <>
             {(activeTab === 'posts' ? allPosts : availablePosts).length === 0 ? (
               <div style={styles.empty}>
-                <span style={styles.emptyIcon} className="float">🌱</span>
+                <span style={styles.emptyIcon} className="float"></span>
                 <h3 style={styles.emptyTitle}>No plants listed yet</h3>
                 <p style={styles.emptyText}>
                   Share your first plant with the community!

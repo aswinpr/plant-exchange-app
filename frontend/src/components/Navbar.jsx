@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import useAuthStore from '../store/authStore'
 import { useWindowSize } from '../hooks/useWindowSize'
 import toast from 'react-hot-toast'
+import logoImg from '../assets/logo_project-1.png'
 
 export default function Navbar() {
   const { isAuthenticated, user, logout } = useAuthStore()
@@ -30,7 +31,7 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout()
-    toast.success('See you soon! 🌿')
+    toast.success('See you soon!')
     navigate('/login')
     setMenuOpen(false)
   }
@@ -38,12 +39,12 @@ export default function Navbar() {
   const isActive = (path) => location.pathname === path
 
   const navLinks = [
-    { to: '/', label: 'Home', icon: '🏠' },
-    { to: '/plants', label: 'Plants', icon: '🌿' },
-    { to: '/plant-ai', label: 'Plant AI', icon: '🤖' },
+    { to: '/', label: 'Home' },
+    { to: '/plants', label: 'Plants' },
+    { to: '/plant-ai', label: 'Plant AI' },
     ...(isAuthenticated ? [
-      { to: '/nearby', label: 'Nearby', icon: '📍' },
-      { to: '/chat', label: 'Chat', icon: '💬' },
+      { to: '/nearby', label: 'Nearby' },
+      { to: '/chat', label: 'Chat' },
     ] : []),
   ]
 
@@ -63,7 +64,7 @@ export default function Navbar() {
         <div style={styles.container}>
           {/* Logo */}
           <Link to="/" style={styles.logo}>
-            <span style={styles.logoIcon} className="float">🌱</span>
+            <img src={logoImg} alt="PlantXchange" style={styles.logoImg} />
             <span style={styles.logoText}>PlantXchange</span>
           </Link>
 
@@ -185,7 +186,6 @@ export default function Navbar() {
                 }}
                 className="slide-in"
               >
-                <span style={styles.mobileLinkIcon}>{link.icon}</span>
                 <span style={styles.mobileLinkLabel}>{link.label}</span>
                 {isActive(link.to) && (
                   <span style={styles.mobileLinkActive}>●</span>
@@ -199,13 +199,13 @@ export default function Navbar() {
             {isAuthenticated ? (
               <>
                 <Link to="/profile" style={styles.mobileProfileBtn}>
-                  👤 View Profile
+                  View Profile
                 </Link>
                 <button
                   onClick={handleLogout}
                   style={styles.mobileLogoutBtn}
                 >
-                  🚪 Logout
+                  Logout
                 </button>
               </>
             ) : (
@@ -214,7 +214,7 @@ export default function Navbar() {
                   Login
                 </Link>
                 <Link to="/register" style={styles.mobileRegisterBtn}>
-                  🌱 Get Started Free
+                  Get Started Free
                 </Link>
               </>
             )}
@@ -267,7 +267,7 @@ const styles = {
     textDecoration: 'none',
     flexShrink: 0,
   },
-  logoIcon: { fontSize: '24px', display: 'inline-block' },
+  logoImg: { height: '40px', width: 'auto', display: 'inline-block' },
   logoText: {
     fontSize: '18px',
     fontWeight: '800',

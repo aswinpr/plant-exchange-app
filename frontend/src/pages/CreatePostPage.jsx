@@ -37,7 +37,7 @@ export default function CreatePostPage() {
     try {
       const data = { ...form, price: form.price ? parseFloat(form.price) : 0 }
       const res = await postsAPI.create(data)
-      toast.success('Plant listed successfully! 🌱')
+      toast.success('Plant listed successfully!')
       navigate(`/posts/${res.data.id}`)
     } catch (err) {
       const errors = err.response?.data
@@ -63,7 +63,6 @@ export default function CreatePostPage() {
 
         {/* Header */}
         <div className="fade-up" style={styles.header}>
-          <div style={styles.headerIcon}>🌱</div>
           <h1 style={styles.title}>List Your Plant</h1>
           <p style={styles.subtitle}>
             Share your plant with the community in minutes
@@ -283,7 +282,7 @@ export default function CreatePostPage() {
                   <div style={styles.field}>
                     <label style={styles.label}>City</label>
                     <div style={inputStyle('city')}>
-                      <span style={styles.inputIcon}>🏙️</span>
+                      <span style={styles.inputIcon}></span>
                       <input
                         name="city"
                         value={form.city}
@@ -298,7 +297,7 @@ export default function CreatePostPage() {
                   <div style={styles.field}>
                     <label style={styles.label}>State</label>
                     <div style={inputStyle('state')}>
-                      <span style={styles.inputIcon}>📍</span>
+                      <span style={styles.inputIcon}></span>
                       <input
                         name="state"
                         value={form.state}
@@ -350,7 +349,7 @@ export default function CreatePostPage() {
                     disabled={loading}
                     style={loading ? styles.submitBtnDisabled : styles.submitBtn}
                   >
-                    {loading ? '⏳ Publishing...' : '🌱 Publish Listing'}
+                    {loading ? 'Publishing...' : 'Publish Listing'}
                   </button>
                 </div>
               </div>

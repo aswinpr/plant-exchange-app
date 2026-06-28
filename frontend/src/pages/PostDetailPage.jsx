@@ -60,7 +60,7 @@ export default function PostDetailPage() {
 
   if (loading) return (
     <div style={styles.loadingPage}>
-      <div style={styles.loadingSpinner} className="spin">🌿</div>
+      <div style={styles.loadingSpinner} className="spin"></div>
       <p style={styles.loadingText}>Loading plant details...</p>
     </div>
   )
@@ -113,7 +113,7 @@ export default function PostDetailPage() {
                 {post.images && post.images.length > 0 ? (
                   <ImageGallery images={post.images} />
                 ) : (
-                  <span style={styles.plantEmoji} className="float">🌿</span>
+                  <span style={styles.plantEmoji} className="float"></span>
                 )}
               </div>
               <div style={styles.imageOverlay}>
@@ -154,7 +154,7 @@ export default function PostDetailPage() {
               </div>
               <div style={styles.quickStatDivider} />
               <div style={styles.quickStat}>
-                <span style={styles.quickStatIcon}>🌱</span>
+                <span style={styles.quickStatIcon}></span>
                 <div>
                   <p style={styles.quickStatNum}>{post.plant_type}</p>
                   <p style={styles.quickStatLabel}>Type</p>
@@ -168,7 +168,7 @@ export default function PostDetailPage() {
 
             {/* Header */}
             <div style={styles.detailsHeader}>
-              <div style={styles.plantTypeTag}>🌱 {post.plant_type}</div>
+              <div style={styles.plantTypeTag}>{post.plant_type}</div>
               <h1 style={styles.postTitle}>{post.title}</h1>
               <p style={styles.postDescription}>{post.description}</p>
             </div>
@@ -176,7 +176,7 @@ export default function PostDetailPage() {
             {/* Location */}
             {(post.city || post.state) && (
               <div style={styles.locationCard}>
-                <span style={styles.locationIcon}>📍</span>
+                <span style={styles.locationIcon}></span>
                 <div>
                   <p style={styles.locationLabel}>Location</p>
                   <p style={styles.locationValue}>
@@ -228,7 +228,7 @@ export default function PostDetailPage() {
                   disabled={contacting}
                   style={contacting ? styles.contactBtnDisabled : styles.contactBtn}
                 >
-                  {contacting ? '⏳ Starting chat...' : '💬 Contact Owner'}
+                  {contacting ? 'Starting chat...' : 'Contact Owner'}
                 </button>
               )}
 
@@ -254,7 +254,7 @@ export default function PostDetailPage() {
 
             {/* Safety tip */}
             <div style={styles.safetyTip}>
-              <span>🛡️</span>
+              <span></span>
               <p>Always meet in public places for plant exchanges. Stay safe!</p>
             </div>
           </div>

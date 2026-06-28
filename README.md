@@ -1,4 +1,4 @@
-\# 🌱 Plant Exchange App
+\# Plant Exchange App
 
 
 
