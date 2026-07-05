@@ -50,36 +50,42 @@ export default function Navbar() {
 
   return (
     <>
-      <nav style={{
-        ...styles.nav,
-        background: scrolled || menuOpen
-          ? 'rgba(255,255,255,0.97)'
-          : 'rgba(255,255,255,0.85)',
-        boxShadow: scrolled
-          ? '0 4px 24px rgba(20,83,45,0.08)'
-          : '0 1px 0 rgba(20,83,45,0.06)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-      }}>
-        <div style={styles.container}>
+      <nav className={`
+        fixed top-0 left-0 right-0 z-[1000] 
+        transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
+        border-b border-[rgba(20,83,45,0.06)]
+        ${scrolled || menuOpen 
+          ? 'bg-white/97' 
+          : 'bg-white/85'
+        }
+        ${scrolled ? 'shadow-[0_4px_24px_rgba(20,83,45,0.08)]' : 'shadow-[0_1px_0_rgba(20,83,45,0.06)]'}
+        backdrop-blur-[16px]
+        [@supports(backdrop-filter:blur(16px))]:backdrop-blur-[16px]
+      `}>
+        <div className="max-w-[1280px] mx-auto px-5 h-[68px] flex items-center justify-between gap-6">
           {/* Logo */}
-          <Link to="/" style={styles.logo}>
-            <img src={logoImg} alt="PlantXchange" style={styles.logoImg} />
-            <span style={styles.logoText}>PlantXchange</span>
+          <Link to="/" className="flex items-center gap-2 no-underline flex-shrink-0">
+            <img src={logoImg} alt="PlantXchange" className="h-10 w-auto inline-block" />
+            <span className="text-[18px] font-extrabold bg-gradient-to-br from-[#14532d] to-[#22c55e] bg-clip-text text-transparent">
+              PlantXchange
+            </span>
           </Link>
 
           {/* Desktop nav links */}
           {!isMobile && (
-            <div style={styles.navLinks}>
+            <div className="flex items-center gap-1 flex-1 justify-center">
               {navLinks.map(link => (
                 <Link
                   key={link.to}
                   to={link.to}
-                  style={{
-                    ...styles.navLink,
-                    color: isActive(link.to) ? '#16a34a' : '#374151',
-                    background: isActive(link.to) ? '#f0fdf4' : 'transparent',
-                  }}
+                  className={`
+                    px-3 py-[7px] rounded-lg text-[14px] font-semibold no-underline 
+                    transition-all duration-200
+                    ${isActive(link.to) 
+                      ? 'text-[#16a34a] bg-[#f0fdf4]' 
+                      : 'text-[#374151] bg-transparent'
+                    }
+                  `}
                 >
                   {link.label}
                 </Link>
@@ -89,31 +95,45 @@ export default function Navbar() {
 
           {/* Desktop auth buttons */}
           {!isMobile && (
-            <div style={styles.authButtons}>
+            <div className="flex items-center gap-2.5 flex-shrink-0">
               {isAuthenticated ? (
                 <>
-                  <Link to="/create-post" style={styles.createBtn}>
+                  <Link 
+                    to="/create-post" 
+                    className="flex items-center gap-1 bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white px-4 py-2 rounded-[50px] text-[13px] font-bold no-underline shadow-[0_4px_12px_rgba(22,163,74,0.3)]"
+                  >
                     + New Post
                   </Link>
-                  <Link to="/profile" style={styles.avatar}>
+                  <Link 
+                    to="/profile" 
+                    className="w-9 h-9 rounded-full bg-gradient-to-br from-[#14532d] to-[#16a34a] text-white text-[14px] font-extrabold flex items-center justify-center no-underline shadow-[0_2px_8px_rgba(20,83,45,0.3)] overflow-hidden flex-shrink-0"
+                  >
                     {user?.profile_image ? (
                       <img
                         src={user.profile_image}
                         alt="Profile"
-                        style={styles.avatarImg}
+                        className="w-full h-full object-cover rounded-full"
                       />
                     ) : (
                       user?.username?.[0]?.toUpperCase()
                     )}
                   </Link>
-                  <button onClick={handleLogout} style={styles.logoutBtn}>
+                  <button 
+                    onClick={handleLogout} 
+                    className="bg-transparent text-[#9ca3af] text-[13px] font-semibold cursor-pointer px-2.5 py-1.5 rounded-md border-none"
+                  >
                     Logout
                   </button>
                 </>
               ) : (
                 <>
-                  <Link to="/login" style={styles.loginBtn}>Login</Link>
-                  <Link to="/register" style={styles.registerBtn}>
+                  <Link to="/login" className="text-[#374151] text-[14px] font-semibold no-underline px-3.5 py-2 rounded-lg">
+                    Login
+                  </Link>
+                  <Link 
+                    to="/register" 
+                    className="bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white px-[18px] py-2 rounded-[50px] text-[13px] font-bold no-underline shadow-[0_4px_12px_rgba(22,163,74,0.3)]"
+                  >
                     Get Started
                   </Link>
                 </>
@@ -123,27 +143,37 @@ export default function Navbar() {
 
           {/* Mobile hamburger */}
           {isMobile && (
-            <div style={styles.mobileRight}>
+            <div className="flex items-center gap-2.5">
               {isAuthenticated && (
-                <Link to="/create-post" style={styles.mobileCreateBtn}>+</Link>
+                <Link 
+                  to="/create-post" 
+                  className="w-9 h-9 rounded-full bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white text-[22px] font-bold flex items-center justify-center no-underline shadow-[0_4px_12px_rgba(22,163,74,0.3)] leading-none"
+                >
+                  +
+                </Link>
               )}
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
-                style={styles.hamburger}
+                className="w-10 h-10 rounded-[10px] bg-[#f3f4f6] border-none cursor-pointer flex flex-col items-center justify-center gap-[5px] p-2"
               >
-                <div style={{
-                  ...styles.hamburgerLine,
-                  transform: menuOpen ? 'rotate(45deg) translate(5px, 5px)' : 'none',
-                }} />
-                <div style={{
-                  ...styles.hamburgerLine,
-                  opacity: menuOpen ? 0 : 1,
-                  transform: menuOpen ? 'scaleX(0)' : 'none',
-                }} />
-                <div style={{
-                  ...styles.hamburgerLine,
-                  transform: menuOpen ? 'rotate(-45deg) translate(5px, -5px)' : 'none',
-                }} />
+                <div className={`
+                  w-5 h-[2px] bg-[#374151] rounded-[2px] 
+                  transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
+                  origin-center
+                  ${menuOpen ? 'rotate-45 translate-y-[5px]' : ''}
+                `} />
+                <div className={`
+                  w-5 h-[2px] bg-[#374151] rounded-[2px] 
+                  transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
+                  origin-center
+                  ${menuOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'}
+                `} />
+                <div className={`
+                  w-5 h-[2px] bg-[#374151] rounded-[2px] 
+                  transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
+                  origin-center
+                  ${menuOpen ? '-rotate-45 -translate-y-[5px]' : ''}
+                `} />
               </button>
             </div>
           )}
@@ -152,68 +182,80 @@ export default function Navbar() {
 
       {/* Mobile menu overlay */}
       {isMobile && menuOpen && (
-        <div style={styles.mobileMenu} className="fade-in">
+        <div className="fixed top-[68px] left-0 right-0 bottom-0 bg-white z-[999] overflow-y-auto flex flex-col p-4 gap-2 animate-[fadeIn_0.2s_ease_forwards]">
           {/* User info */}
           {isAuthenticated && (
-            <div style={styles.mobileUser}>
-              <div style={styles.mobileAvatar}>
+            <div className="flex items-center gap-3 p-4 bg-[#f0fdf4] rounded-2xl mb-2 border border-[#bbf7d0]">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#14532d] to-[#22c55e] text-white text-[18px] font-extrabold flex items-center justify-center flex-shrink-0 overflow-hidden">
                 {user?.profile_image ? (
-                  <img src={user.profile_image} alt="" style={styles.avatarImg} />
+                  <img src={user.profile_image} alt="" className="w-full h-full object-cover rounded-full" />
                 ) : (
                   user?.username?.[0]?.toUpperCase()
                 )}
               </div>
               <div>
-                <p style={styles.mobileUserName}>
+                <p className="text-[15px] font-bold text-[#111827]">
                   {user?.full_name || user?.username}
                 </p>
-                <p style={styles.mobileUserEmail}>{user?.email}</p>
+                <p className="text-[13px] text-[#6b7280]">{user?.email}</p>
               </div>
             </div>
           )}
 
           {/* Nav links */}
-          <div style={styles.mobileLinks}>
+          <div className="flex flex-col gap-1 flex-1">
             {navLinks.map((link, i) => (
               <Link
                 key={link.to}
                 to={link.to}
-                style={{
-                  ...styles.mobileLink,
-                  background: isActive(link.to) ? '#f0fdf4' : 'transparent',
-                  color: isActive(link.to) ? '#16a34a' : '#111827',
-                  animationDelay: `${i * 0.05}s`,
-                }}
-                className="slide-in"
+                className={`
+                  flex items-center gap-3.5 px-4 py-3.5 rounded-xl no-underline text-[16px] font-semibold 
+                  transition-all duration-200
+                  ${isActive(link.to) 
+                    ? 'bg-[#f0fdf4] text-[#16a34a]' 
+                    : 'bg-transparent text-[#111827]'
+                  }
+                  opacity-0 animate-[slideIn_0.3s_cubic-bezier(0.16,1,0.3,1)_forwards]
+                `}
+                style={{ animationDelay: `${i * 0.05}s` }}
               >
-                <span style={styles.mobileLinkLabel}>{link.label}</span>
+                <span className="flex-1">{link.label}</span>
                 {isActive(link.to) && (
-                  <span style={styles.mobileLinkActive}>●</span>
+                  <span className="text-[#16a34a] text-[10px]">●</span>
                 )}
               </Link>
             ))}
           </div>
 
           {/* Auth actions */}
-          <div style={styles.mobileAuth}>
+          <div className="flex flex-col gap-2.5 pt-4 border-t border-[#f3f4f6] mt-2">
             {isAuthenticated ? (
               <>
-                <Link to="/profile" style={styles.mobileProfileBtn}>
+                <Link 
+                  to="/profile" 
+                  className="block text-center bg-[#f0fdf4] text-[#16a34a] py-3.5 rounded-xl text-[15px] font-bold no-underline border-[1.5px] border-[#bbf7d0]"
+                >
                   View Profile
                 </Link>
                 <button
                   onClick={handleLogout}
-                  style={styles.mobileLogoutBtn}
+                  className="bg-[#fee2e2] text-[#ef4444] py-3.5 rounded-xl text-[15px] font-bold cursor-pointer border-none"
                 >
                   Logout
                 </button>
               </>
             ) : (
               <>
-                <Link to="/login" style={styles.mobileLoginBtn}>
+                <Link 
+                  to="/login" 
+                  className="block text-center bg-[#f3f4f6] text-[#374151] py-3.5 rounded-xl text-[15px] font-bold no-underline"
+                >
                   Login
                 </Link>
-                <Link to="/register" style={styles.mobileRegisterBtn}>
+                <Link 
+                  to="/register" 
+                  className="block text-center bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white py-3.5 rounded-xl text-[15px] font-bold no-underline shadow-[0_4px_12px_rgba(22,163,74,0.3)]"
+                >
                   Get Started Free
                 </Link>
               </>
@@ -223,307 +265,18 @@ export default function Navbar() {
       )}
 
       {/* Spacer */}
-      <div style={{ height: '68px' }} />
+      <div className="h-[68px]" />
 
       <style>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-4px); }
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
         }
-        .float { animation: float 3s ease-in-out infinite; }
-        .fade-in { animation: fadeIn 0.2s ease forwards; }
-        .slide-in { animation: slideIn 0.3s cubic-bezier(0.16,1,0.3,1) forwards; opacity: 0; }
-        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-        @keyframes slideIn { from{opacity:0;transform:translateX(-16px)} to{opacity:1;transform:translateX(0)} }
+        @keyframes slideIn {
+          from { opacity: 0; transform: translateX(-16px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
       `}</style>
     </>
   )
-}
-
-const styles = {
-  nav: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 1000,
-    transition: 'all 0.3s cubic-bezier(0.16,1,0.3,1)',
-    borderBottom: '1px solid rgba(20,83,45,0.06)',
-  },
-  container: {
-    maxWidth: '1280px',
-    margin: '0 auto',
-    padding: '0 20px',
-    height: '68px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '24px',
-  },
-  logo: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    textDecoration: 'none',
-    flexShrink: 0,
-  },
-  logoImg: { height: '40px', width: 'auto', display: 'inline-block' },
-  logoText: {
-    fontSize: '18px',
-    fontWeight: '800',
-    background: 'linear-gradient(135deg, #14532d, #22c55e)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
-  },
-  navLinks: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
-    flex: 1,
-    justifyContent: 'center',
-  },
-  navLink: {
-    padding: '7px 12px',
-    borderRadius: '8px',
-    fontSize: '14px',
-    fontWeight: '600',
-    textDecoration: 'none',
-    transition: 'all 0.2s',
-  },
-  authButtons: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    flexShrink: 0,
-  },
-  createBtn: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '8px 16px',
-    borderRadius: '50px',
-    fontSize: '13px',
-    fontWeight: '700',
-    textDecoration: 'none',
-    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
-  },
-  avatar: {
-    width: '36px',
-    height: '36px',
-    borderRadius: '50%',
-    background: 'linear-gradient(135deg, #14532d, #16a34a)',
-    color: '#ffffff',
-    fontSize: '14px',
-    fontWeight: '800',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    textDecoration: 'none',
-    boxShadow: '0 2px 8px rgba(20,83,45,0.3)',
-    overflow: 'hidden',
-    flexShrink: 0,
-  },
-  avatarImg: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-    borderRadius: '50%',
-  },
-  logoutBtn: {
-    background: 'transparent',
-    color: '#9ca3af',
-    fontSize: '13px',
-    fontWeight: '600',
-    cursor: 'pointer',
-    padding: '6px 10px',
-    borderRadius: '6px',
-    border: 'none',
-  },
-  loginBtn: {
-    color: '#374151',
-    fontSize: '14px',
-    fontWeight: '600',
-    textDecoration: 'none',
-    padding: '8px 14px',
-    borderRadius: '8px',
-  },
-  registerBtn: {
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '8px 18px',
-    borderRadius: '50px',
-    fontSize: '13px',
-    fontWeight: '700',
-    textDecoration: 'none',
-    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
-  },
-
-  // Mobile
-  mobileRight: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-  },
-  mobileCreateBtn: {
-    width: '36px',
-    height: '36px',
-    borderRadius: '50%',
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    fontSize: '22px',
-    fontWeight: '700',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    textDecoration: 'none',
-    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
-    lineHeight: 1,
-  },
-  hamburger: {
-    width: '40px',
-    height: '40px',
-    borderRadius: '10px',
-    background: '#f3f4f6',
-    border: 'none',
-    cursor: 'pointer',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '5px',
-    padding: '8px',
-  },
-  hamburgerLine: {
-    width: '20px',
-    height: '2px',
-    background: '#374151',
-    borderRadius: '2px',
-    transition: 'all 0.3s cubic-bezier(0.16,1,0.3,1)',
-    transformOrigin: 'center',
-  },
-
-  // Mobile menu
-  mobileMenu: {
-    position: 'fixed',
-    top: '68px',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    background: '#ffffff',
-    zIndex: 999,
-    overflowY: 'auto',
-    display: 'flex',
-    flexDirection: 'column',
-    padding: '16px',
-    gap: '8px',
-  },
-  mobileUser: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '16px',
-    background: '#f0fdf4',
-    borderRadius: '16px',
-    marginBottom: '8px',
-    border: '1px solid #bbf7d0',
-  },
-  mobileAvatar: {
-    width: '48px',
-    height: '48px',
-    borderRadius: '50%',
-    background: 'linear-gradient(135deg, #14532d, #22c55e)',
-    color: '#ffffff',
-    fontSize: '18px',
-    fontWeight: '800',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    overflow: 'hidden',
-  },
-  mobileUserName: {
-    fontSize: '15px',
-    fontWeight: '700',
-    color: '#111827',
-  },
-  mobileUserEmail: {
-    fontSize: '13px',
-    color: '#6b7280',
-  },
-  mobileLinks: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-    flex: 1,
-  },
-  mobileLink: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '14px',
-    padding: '14px 16px',
-    borderRadius: '12px',
-    textDecoration: 'none',
-    fontSize: '16px',
-    fontWeight: '600',
-    transition: 'all 0.2s',
-  },
-  mobileLinkIcon: { fontSize: '20px', flexShrink: 0 },
-  mobileLinkLabel: { flex: 1 },
-  mobileLinkActive: { color: '#16a34a', fontSize: '10px' },
-  mobileAuth: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '10px',
-    paddingTop: '16px',
-    borderTop: '1px solid #f3f4f6',
-    marginTop: '8px',
-  },
-  mobileProfileBtn: {
-    display: 'block',
-    textAlign: 'center',
-    background: '#f0fdf4',
-    color: '#16a34a',
-    padding: '14px',
-    borderRadius: '12px',
-    fontSize: '15px',
-    fontWeight: '700',
-    textDecoration: 'none',
-    border: '1.5px solid #bbf7d0',
-  },
-  mobileLogoutBtn: {
-    background: '#fee2e2',
-    color: '#ef4444',
-    padding: '14px',
-    borderRadius: '12px',
-    fontSize: '15px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    border: 'none',
-  },
-  mobileLoginBtn: {
-    display: 'block',
-    textAlign: 'center',
-    background: '#f3f4f6',
-    color: '#374151',
-    padding: '14px',
-    borderRadius: '12px',
-    fontSize: '15px',
-    fontWeight: '700',
-    textDecoration: 'none',
-  },
-  mobileRegisterBtn: {
-    display: 'block',
-    textAlign: 'center',
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '14px',
-    borderRadius: '12px',
-    fontSize: '15px',
-    fontWeight: '700',
-    textDecoration: 'none',
-    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
-  },
 }

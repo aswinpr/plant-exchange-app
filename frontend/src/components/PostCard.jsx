@@ -1,204 +1,90 @@
 import { Link } from 'react-router-dom'
 
 const EXCHANGE_CONFIG = {
-  free: { label: 'Free', bg: '#dcfce7', color: '#15803d', icon: '🎁' },
-  trade: { label: 'Trade', bg: '#dbeafe', color: '#1d4ed8', icon: '🔄' },
-  sell: { label: 'Sell', bg: '#fef3c7', color: '#b45309', icon: '💰' },
+  free: { label: 'Free', bg: 'bg-[#dcfce7]', color: 'text-[#15803d]', icon: '🎁' },
+  trade: { label: 'Trade', bg: 'bg-[#dbeafe]', color: 'text-[#1d4ed8]', icon: '🔄' },
+  sell: { label: 'Sell', bg: 'bg-[#fef3c7]', color: 'text-[#b45309]', icon: '💰' },
 }
 
 export default function PostCard({ post }) {
   const config = EXCHANGE_CONFIG[post.exchange_type] || EXCHANGE_CONFIG.free
 
   return (
-    <Link to={`/posts/${post.id}`} style={styles.card} className="card-hover">
+    <Link 
+      to={`/posts/${post.id}`} 
+      className="block bg-white rounded-2xl overflow-hidden no-underline text-inherit border border-[rgba(20,83,45,0.06)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-lg hover:-translate-y-1"
+    >
       {/* Image area */}
-      <div style={styles.imageArea}>
+      <div className="relative h-[180px] overflow-hidden">
         {post.images && post.images.length > 0 ? (
           <img
             src={post.images[0]}
             alt={post.title}
-            style={styles.realImage}
+            className="w-full h-full object-cover"
           />
         ) : (
-          <div style={styles.imagePlaceholder}>
-            <span style={styles.plantEmoji}>🌿</span>
+          <div className="w-full h-full bg-gradient-to-br from-[#dcfce7] to-[#bbf7d0] flex items-center justify-center">
+            <span className="text-[56px] drop-shadow-[0_4px_8px_rgba(20,83,45,0.2)]">
+              🌿
+            </span>
           </div>
         )}
 
         {/* Badge overlay */}
-        <div style={{
-          ...styles.badge,
-          background: config.bg,
-          color: config.color,
-        }}>
+        <div className={`
+          absolute top-3 left-3 px-3 py-1.5 rounded-[50px] text-xs font-bold
+          ${config.bg} ${config.color}
+        `}>
           {config.icon} {config.label}
         </div>
 
         {/* Price overlay */}
         {post.price > 0 && (
-          <div style={styles.price}>₹{post.price}</div>
+          <div className="absolute top-3 right-3 bg-black/75 text-white px-2.5 py-1 rounded-[50px] text-[13px] font-bold backdrop-blur-[4px]">
+            ₹{post.price}
+          </div>
         )}
       </div>
 
       {/* Content */}
-      <div style={styles.content}>
-        <div style={styles.plantType}>
+      <div className="p-4 px-[18px] pb-[18px] flex flex-col gap-2">
+        <div className="text-xs text-[#16a34a] font-semibold uppercase tracking-[0.5px]">
           🌱 {post.plant_type}
         </div>
 
-        <h3 style={styles.title}>{post.title}</h3>
+        <h3 className="text-base font-bold text-[#111827] leading-[1.4]">
+          {post.title}
+        </h3>
 
-        <p style={styles.description}>
+        <p className="text-[14px] text-[#6b7280] leading-[1.6]">
           {post.description?.slice(0, 90)}
           {post.description?.length > 90 ? '...' : ''}
         </p>
 
         {/* Footer */}
-        <div style={styles.footer}>
-          <div style={styles.location}>
+        <div className="flex justify-between items-center pt-2 border-t border-[#f3f4f6]">
+          <div>
             {post.city && (
-              <span style={styles.locationText}>
+              <span className="text-[13px] text-[#9ca3af]">
                 📍 {post.city}
               </span>
             )}
           </div>
-          <div style={styles.meta}>
-            <span style={styles.views}>👁 {post.views_count}</span>
+          <div className="flex gap-2">
+            <span className="text-xs text-[#9ca3af]">👁 {post.views_count}</span>
           </div>
         </div>
 
         {/* Owner */}
-        <div style={styles.owner}>
-          <div style={styles.ownerAvatar}>
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#14532d] to-[#16a34a] text-white text-[11px] font-bold flex items-center justify-center">
             {post.owner?.username?.[0]?.toUpperCase()}
           </div>
-          <span style={styles.ownerName}>
+          <span className="text-[13px] text-[#374151] font-medium">
             {post.owner?.full_name || post.owner?.username}
           </span>
         </div>
       </div>
     </Link>
   )
-}
-
-const styles = {
-  card: {
-    display: 'block',
-    background: '#ffffff',
-    borderRadius: '16px',
-    overflow: 'hidden',
-    textDecoration: 'none',
-    color: 'inherit',
-    border: '1px solid rgba(20,83,45,0.06)',
-    transition: 'all 0.3s cubic-bezier(0.16,1,0.3,1)',
-  },
-  imageArea: {
-    position: 'relative',
-    height: '180px',
-    overflow: 'hidden',
-  },
-  imagePlaceholder: {
-    width: '100%',
-    height: '100%',
-    background: 'linear-gradient(145deg, #dcfce7, #bbf7d0)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  plantEmoji: {
-    fontSize: '56px',
-    filter: 'drop-shadow(0 4px 8px rgba(20,83,45,0.2))',
-  },
-  badge: {
-    position: 'absolute',
-    top: '12px',
-    left: '12px',
-    padding: '5px 12px',
-    borderRadius: '50px',
-    fontSize: '12px',
-    fontWeight: '700',
-  },
-  price: {
-    position: 'absolute',
-    top: '12px',
-    right: '12px',
-    background: 'rgba(0,0,0,0.75)',
-    color: '#ffffff',
-    padding: '4px 10px',
-    borderRadius: '50px',
-    fontSize: '13px',
-    fontWeight: '700',
-    backdropFilter: 'blur(4px)',
-  },
-  content: {
-    padding: '16px 18px 18px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-  },
-  plantType: {
-    fontSize: '12px',
-    color: '#16a34a',
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: '0.5px',
-  },
-  title: {
-    fontSize: '16px',
-    fontWeight: '700',
-    color: '#111827',
-    lineHeight: '1.4',
-  },
-  description: {
-    fontSize: '14px',
-    color: '#6b7280',
-    lineHeight: '1.6',
-  },
-  footer: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: '8px',
-    borderTop: '1px solid #f3f4f6',
-  },
-  location: {},
-  locationText: {
-    fontSize: '13px',
-    color: '#9ca3af',
-  },
-  meta: {
-    display: 'flex',
-    gap: '8px',
-  },
-  views: {
-    fontSize: '12px',
-    color: '#9ca3af',
-  },
-  owner: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-  },
-  ownerAvatar: {
-    width: '24px',
-    height: '24px',
-    borderRadius: '50%',
-    background: 'linear-gradient(135deg, #14532d, #16a34a)',
-    color: '#ffffff',
-    fontSize: '11px',
-    fontWeight: '700',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ownerName: {
-    fontSize: '13px',
-    color: '#374151',
-    fontWeight: '500',
-  },
-  realImage: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-  },
 }
