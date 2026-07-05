@@ -40,7 +40,7 @@ export default function Navbar() {
 
   const navLinks = [
     { to: '/', label: 'Home' },
-    { to: '/plants', label: 'Plants' },
+    // { to: '/plants', label: 'Plants' },
     { to: '/plant-ai', label: 'Plant AI' },
     ...(isAuthenticated ? [
       { to: '/nearby', label: 'Nearby' },

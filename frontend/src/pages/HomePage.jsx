@@ -62,86 +62,87 @@ export default function HomePage() {
   }
 
   return (
-    <div className="nature-bg" style={styles.page}>
+    <div className="nature-bg min-h-screen">
 
       {/* ── Hero ─────────────────────────────── */}
       <div
-        style={{
-          ...styles.hero,
-          padding: isMobile
-            ? '60px 16px 80px'
-            : '80px 24px 100px',
-        }}
         ref={heroRef}
+        className="relative overflow-hidden text-center px-4 pt-[60px] pb-20 md:px-6 md:pt-20 md:pb-[100px]"
+        style={{ background: 'linear-gradient(145deg, #14532d 0%, #15803d 40%, #16a34a 70%, #22c55e 100%)' }}
       >
         {/* Background decoration */}
-        <div style={styles.heroBg}>
-          <div style={styles.heroOrb1} />
-          <div style={styles.heroOrb2} />
-          <div style={styles.heroOrb3} />
+        <div className="absolute inset-0 pointer-events-none">
+          <div
+            className="absolute -top-[60px] -left-[60px] w-[300px] h-[300px] rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(74,222,128,0.15) 0%, transparent 70%)' }}
+          />
+          <div
+            className="absolute -bottom-20 -right-10 w-[400px] h-[400px] rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(20,83,45,0.3) 0%, transparent 70%)' }}
+          />
+          <div
+            className="absolute top-1/2 left-[60%] w-[200px] h-[200px] rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%)' }}
+          />
         </div>
 
-        <div style={styles.heroContent}>
-          <div className="fade-up" style={styles.heroBadge}>
+        <div className="relative max-w-[700px] mx-auto flex flex-col items-center gap-5">
+          {/* <div className="fade-up inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm text-white px-5 py-2 rounded-full text-sm font-semibold border border-white/20">
             Community Plant Exchange
-          </div>
+          </div> */}
 
           <h1
-            className="fade-up stagger-1"
-            style={{
-              ...styles.heroTitle,
-              fontSize: isMobile ? '32px' : '52px',
-              letterSpacing: isMobile ? '-0.5px' : '-1px',
-            }}
+            className="fade-up stagger-1 font-extrabold text-white leading-[1.15] text-[32px] -tracking-[0.5px] md:text-[52px] md:-tracking-[1px]"
           >
             Find & Share
-            <span style={styles.heroTitleAccent}> Plants </span>
+            <span
+              className="bg-clip-text text-transparent"
+              style={{ backgroundImage: 'linear-gradient(135deg, #bbf7d0, #4ade80)' }}
+            > Plants </span>
             You Love
           </h1>
 
-          <p className="fade-up stagger-2" style={styles.heroSubtitle}>
+          <p className="fade-up stagger-2 text-lg text-white/85 max-w-[480px] leading-[1.7]">
             Connect with plant lovers in your community.
-            Trade, give away, or discover new plants nearby.
+            Sell, trade, give away, or discover new plants nearby.
           </p>
 
           {/* Search */}
           <form
             onSubmit={handleSearch}
-            className="fade-up stagger-3"
-            style={{
-              ...styles.searchForm,
-              flexDirection: isMobile ? 'column' : 'row',
-              gap: '8px',
-            }}
+            className="fade-up stagger-3 flex flex-col md:flex-row gap-2 w-full max-w-[560px] bg-white/12 backdrop-blur-md border border-white/20 rounded-2xl p-2"
           >
-            <div style={styles.searchInputWrapper}>
-              <span style={styles.searchIcon}>🔍</span>
+            <div className="flex-1 flex items-center gap-2 bg-white rounded-[10px] px-3">
+              <span className="text-base"></span>
               <input
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search plants..."
-                style={styles.searchInput}
+                className="flex-1 border-none bg-transparent text-[15px] text-gray-900 py-2.5 outline-none"
               />
             </div>
             <select
               value={exchangeType}
               onChange={e => setExchangeType(e.target.value)}
-              style={styles.searchSelect}
+              className="bg-white/15 border border-white/20 text-white px-3.5 py-2.5 rounded-[10px] text-sm cursor-pointer"
             >
               <option value="">All types</option>
-              <option value="free">🎁 Free</option>
-              <option value="trade">🔄 Trade</option>
-              <option value="sell">💰 Sell</option>
+              <option value="free">Free</option>
+              <option value="trade">Trade</option>
+              <option value="sell">Sell</option>
             </select>
-            <button type="submit" style={styles.searchBtn}>
+            <button
+              type="submit"
+              className="bg-white text-green-600 px-5 py-2.5 rounded-[10px] text-sm font-bold cursor-pointer flex-shrink-0"
+            >
               Search
             </button>
             {(search || exchangeType || plantType) && (
               <button
                 type="button"
                 onClick={handleReset}
-                style={styles.resetBtn}
+                className="bg-white/10 text-white/80 px-3.5 py-2.5 rounded-[10px] text-[13px] cursor-pointer flex-shrink-0 border border-white/20"
               >
                 Clear
               </button>
@@ -149,104 +150,109 @@ export default function HomePage() {
           </form>
 
           {/* Stats */}
-          {!isMobile && (
-          <div className="fade-up stagger-4" style={styles.stats}>
-            <div style={styles.stat}>
-              <span style={styles.statNum}>{total}</span>
-              <span style={styles.statLabel}>Plants listed</span>
+          {/* {!isMobile && (
+          <div className="fade-up stagger-4 flex items-center gap-6 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-7 py-4">
+            <div className="flex flex-col items-center gap-0.5">
+              <span className="text-[22px] font-extrabold text-white">{total}</span>
+              <span className="text-xs text-white/70 font-medium">Plants listed</span>
             </div>
-            <div style={styles.statDivider} />
-            <div style={styles.stat}>
-              <span style={styles.statNum}>🌍</span>
-              <span style={styles.statLabel}>Your community</span>
+            <div className="w-px h-8 bg-white/20" />
+            <div className="flex flex-col items-center gap-0.5">
+              <span className="text-[22px] font-extrabold text-white"></span>
+              <span className="text-xs text-white/70 font-medium">Your community</span>
             </div>
-            <div style={styles.statDivider} />
-            <div style={styles.stat}>
-              <span style={styles.statNum}>💚</span>
-              <span style={styles.statLabel}>Free to join</span>
+            <div className="w-px h-8 bg-white/20" />
+            <div className="flex flex-col items-center gap-0.5">
+              <span className="text-[22px] font-extrabold text-white"></span>
+              <span className="text-xs text-white/70 font-medium">Free to join</span>
             </div>
           </div>
-          )}
+          )} */}
         </div>
       </div>
 
       {/* ── Filter chips ─────────────────────── */}
-      <div style={styles.filterSection}>
-        <div style={styles.filterContainer}>
-          <div style={styles.filterChips}>
-            {PLANT_TYPES.map(type => (
-              <button
-                key={type}
-                onClick={() => handleTypeFilter(type)}
-                style={{
-                  ...styles.filterChip,
-                  background: plantType === type || (type === 'All' && !plantType)
-                    ? '#16a34a'
-                    : '#ffffff',
-                  color: plantType === type || (type === 'All' && !plantType)
-                    ? '#ffffff'
-                    : '#374151',
-                  boxShadow: plantType === type || (type === 'All' && !plantType)
-                    ? '0 4px 12px rgba(22,163,74,0.3)'
-                    : '0 1px 4px rgba(0,0,0,0.06)',
-                }}
-              >
-                {type}
-              </button>
-            ))}
+      <div className="bg-white border-b border-green-50 sticky top-[68px] z-[90] shadow-[0_2px_8px_rgba(20,83,45,0.04)]">
+        <div className="max-w-[1280px] mx-auto px-6 py-3 overflow-x-auto">
+          <div className="flex gap-2 w-max">
+            {PLANT_TYPES.map(type => {
+              const active = plantType === type || (type === 'All' && !plantType)
+              return (
+                <button
+                  key={type}
+                  onClick={() => handleTypeFilter(type)}
+                  className="px-4 py-[7px] rounded-full text-[13px] font-semibold cursor-pointer border-none whitespace-nowrap transition-all duration-200"
+                  style={{
+                    background: active ? '#16a34a' : '#ffffff',
+                    color: active ? '#ffffff' : '#374151',
+                    boxShadow: active
+                      ? '0 4px 12px rgba(22,163,74,0.3)'
+                      : '0 1px 4px rgba(0,0,0,0.06)',
+                    transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)',
+                  }}
+                >
+                  {type}
+                </button>
+              )
+            })}
           </div>
         </div>
       </div>
 
       {/* ── Posts grid ───────────────────────── */}
-      <div style={styles.main}>
-        <div
-          style={{
-            ...styles.mainHeader,
-            flexDirection: isMobile ? 'column' : 'row',
-            alignItems: isMobile ? 'flex-start' : 'center',
-            gap: isMobile ? '16px' : '0',
-          }}
-        >
+      <div className="max-w-[1280px] mx-auto px-6 py-10">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-0 mb-7">
           <div>
-            <h2 style={styles.mainTitle}>
+            <h2 className="text-[22px] font-bold text-gray-900">
               {loading ? 'Loading...' : `${total} plant${total !== 1 ? 's' : ''} available`}
             </h2>
             {(search || exchangeType || plantType) && (
-              <p style={styles.filterActive}>
+              <p className="text-[13px] text-green-600 mt-0.5">
                 Filtered results
               </p>
             )}
           </div>
-          <Link to="/create-post" style={styles.addBtn}>
+          <Link
+            to="/create-post"
+            className="text-white px-5 py-2.5 rounded-full text-sm font-bold no-underline transition-all duration-200"
+            style={{
+              background: 'linear-gradient(135deg, #16a34a, #22c55e)',
+              boxShadow: '0 4px 12px rgba(22,163,74,0.25)',
+            }}
+          >
             + Add Your Plant
           </Link>
         </div>
 
         {loading ? (
-          <div style={styles.skeletonGrid}>
+          <div className="grid gap-6" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
             {[1,2,3,4,5,6].map(i => (
-              <div key={i} className="skeleton" style={styles.skeletonCard} />
+              <div key={i} className="skeleton h-[320px] rounded-2xl" />
             ))}
           </div>
         ) : posts.length === 0 ? (
-          <div style={styles.empty}>
-            <div style={styles.emptyIcon} className="float"></div>
-            <h3 style={styles.emptyTitle}>No plants found</h3>
-            <p style={styles.emptyText}>
+          <div className="text-center py-20 px-6 flex flex-col items-center gap-4">
+            <div className="float text-[64px]"></div>
+            <h3 className="text-[22px] font-bold text-gray-900">No plants found</h3>
+            <p className="text-base text-gray-500 max-w-[360px]">
               Be the first to share a plant in your community!
             </p>
-            <Link to="/create-post" style={styles.emptyBtn}>
+            <Link
+              to="/create-post"
+              className="text-white px-6 py-3 rounded-full text-[15px] font-bold no-underline mt-2"
+              style={{
+                background: 'linear-gradient(135deg, #16a34a, #22c55e)',
+                boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
+              }}
+            >
               + Add Your Plant
             </Link>
           </div>
         ) : (
           <div
+            className="grid gap-6 grid-cols-1"
             style={{
-              ...styles.grid,
-              gridTemplateColumns: isMobile
-                ? '1fr'
-                : 'repeat(auto-fill, minmax(300px, 1fr))',
+              gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(300px, 1fr))',
             }}
           >
             {posts.map((post, i) => (
@@ -264,362 +270,28 @@ export default function HomePage() {
 
       {/* ── CTA Banner ───────────────────────── */}
       <div
+        className="flex flex-col md:flex-row items-center justify-between overflow-hidden relative max-w-[1232px] mx-6 md:mx-6 mb-8 md:mb-10 rounded-3xl px-6 py-8 md:px-12 md:py-12"
         style={{
-          ...styles.ctaBanner,
-          padding: isMobile ? '32px 24px' : '48px',
-          margin: isMobile ? '0 16px 32px' : '0 24px 40px',
-          flexDirection: isMobile ? 'column' : 'row',
+          background: 'linear-gradient(135deg, #14532d, #15803d)',
+          marginLeft: 'auto',
+          marginRight: 'auto',
         }}
       >
-        <div style={styles.ctaContent}>
-          <h2 style={styles.ctaTitle}>Have a plant to share?</h2>
-          <p style={styles.ctaText}>
+        <div className="flex flex-col gap-3">
+          <h2 className="text-[28px] font-extrabold text-white">Have a plant to share?</h2>
+          <p className="text-base text-white/75 max-w-[400px]">
             Join hundreds of plant lovers exchanging in your community
           </p>
-          <Link to="/register" style={styles.ctaBtn}>
+          <Link
+            to="/register"
+            className="inline-block bg-white text-[#15803d] px-6 py-3 rounded-full text-[15px] font-bold no-underline mt-2 w-fit"
+            style={{ boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}
+          >
             Start Sharing Today →
           </Link>
         </div>
-        <div style={styles.ctaDecor}></div>
+        <div className="text-[120px] opacity-15 absolute right-10 top-1/2 -translate-y-1/2"></div>
       </div>
     </div>
   )
-}
-
-const styles = {
-  page: { minHeight: '100vh' },
-
-  // Hero
-  hero: {
-    position: 'relative',
-    overflow: 'hidden',
-    background: 'linear-gradient(145deg, #14532d 0%, #15803d 40%, #16a34a 70%, #22c55e 100%)',
-    padding: '80px 24px 100px',
-    textAlign: 'center',
-  },
-  heroBg: {
-    position: 'absolute',
-    inset: 0,
-    pointerEvents: 'none',
-  },
-  heroOrb1: {
-    position: 'absolute',
-    top: '-60px',
-    left: '-60px',
-    width: '300px',
-    height: '300px',
-    background: 'radial-gradient(circle, rgba(74,222,128,0.15) 0%, transparent 70%)',
-    borderRadius: '50%',
-  },
-  heroOrb2: {
-    position: 'absolute',
-    bottom: '-80px',
-    right: '-40px',
-    width: '400px',
-    height: '400px',
-    background: 'radial-gradient(circle, rgba(20,83,45,0.3) 0%, transparent 70%)',
-    borderRadius: '50%',
-  },
-  heroOrb3: {
-    position: 'absolute',
-    top: '50%',
-    left: '60%',
-    width: '200px',
-    height: '200px',
-    background: 'radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%)',
-    borderRadius: '50%',
-  },
-  heroContent: {
-    position: 'relative',
-    maxWidth: '700px',
-    margin: '0 auto',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '20px',
-  },
-  heroBadge: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    background: 'rgba(255,255,255,0.15)',
-    backdropFilter: 'blur(8px)',
-    color: '#ffffff',
-    padding: '8px 20px',
-    borderRadius: '50px',
-    fontSize: '14px',
-    fontWeight: '600',
-    border: '1px solid rgba(255,255,255,0.2)',
-  },
-  heroTitle: {
-    fontSize: '52px',
-    fontWeight: '800',
-    color: '#ffffff',
-    lineHeight: '1.15',
-    letterSpacing: '-1px',
-  },
-  heroTitleAccent: {
-    background: 'linear-gradient(135deg, #bbf7d0, #4ade80)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
-  },
-  heroSubtitle: {
-    fontSize: '18px',
-    color: 'rgba(255,255,255,0.85)',
-    maxWidth: '480px',
-    lineHeight: '1.7',
-  },
-  searchForm: {
-    display: 'flex',
-    gap: '8px',
-    width: '100%',
-    maxWidth: '560px',
-    background: 'rgba(255,255,255,0.12)',
-    backdropFilter: 'blur(12px)',
-    border: '1px solid rgba(255,255,255,0.2)',
-    borderRadius: '16px',
-    padding: '8px',
-  },
-  searchInputWrapper: {
-    flex: 1,
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    background: '#ffffff',
-    borderRadius: '10px',
-    padding: '0 12px',
-  },
-  searchIcon: { fontSize: '16px' },
-  searchInput: {
-    flex: 1,
-    border: 'none',
-    background: 'transparent',
-    fontSize: '15px',
-    color: '#111827',
-    padding: '10px 0',
-  },
-  searchSelect: {
-    background: 'rgba(255,255,255,0.15)',
-    border: '1px solid rgba(255,255,255,0.2)',
-    color: '#ffffff',
-    padding: '10px 14px',
-    borderRadius: '10px',
-    fontSize: '14px',
-    cursor: 'pointer',
-  },
-  searchBtn: {
-    background: '#ffffff',
-    color: '#16a34a',
-    padding: '10px 20px',
-    borderRadius: '10px',
-    fontSize: '14px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    flexShrink: 0,
-  },
-  resetBtn: {
-    background: 'rgba(255,255,255,0.1)',
-    color: 'rgba(255,255,255,0.8)',
-    padding: '10px 14px',
-    borderRadius: '10px',
-    fontSize: '13px',
-    cursor: 'pointer',
-    flexShrink: 0,
-    border: '1px solid rgba(255,255,255,0.2)',
-  },
-  stats: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '24px',
-    background: 'rgba(255,255,255,0.1)',
-    backdropFilter: 'blur(8px)',
-    border: '1px solid rgba(255,255,255,0.15)',
-    borderRadius: '16px',
-    padding: '16px 28px',
-  },
-  stat: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '2px',
-  },
-  statNum: {
-    fontSize: '22px',
-    fontWeight: '800',
-    color: '#ffffff',
-  },
-  statLabel: {
-    fontSize: '12px',
-    color: 'rgba(255,255,255,0.7)',
-    fontWeight: '500',
-  },
-  statDivider: {
-    width: '1px',
-    height: '32px',
-    background: 'rgba(255,255,255,0.2)',
-  },
-
-  // Filter
-  filterSection: {
-    background: '#ffffff',
-    borderBottom: '1px solid #f0fdf4',
-    position: 'sticky',
-    top: '68px',
-    zIndex: 90,
-    boxShadow: '0 2px 8px rgba(20,83,45,0.04)',
-  },
-  filterContainer: {
-    maxWidth: '1280px',
-    margin: '0 auto',
-    padding: '12px 24px',
-    overflowX: 'auto',
-  },
-  filterChips: {
-    display: 'flex',
-    gap: '8px',
-    width: 'max-content',
-  },
-  filterChip: {
-    padding: '7px 16px',
-    borderRadius: '50px',
-    fontSize: '13px',
-    fontWeight: '600',
-    cursor: 'pointer',
-    border: 'none',
-    transition: 'all 0.2s cubic-bezier(0.16,1,0.3,1)',
-    whiteSpace: 'nowrap',
-  },
-
-  // Main
-  main: {
-    maxWidth: '1280px',
-    margin: '0 auto',
-    padding: '40px 24px',
-  },
-  mainHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '28px',
-  },
-  mainTitle: {
-    fontSize: '22px',
-    fontWeight: '700',
-    color: '#111827',
-  },
-  filterActive: {
-    fontSize: '13px',
-    color: '#16a34a',
-    marginTop: '2px',
-  },
-  addBtn: {
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '10px 20px',
-    borderRadius: '50px',
-    fontSize: '14px',
-    fontWeight: '700',
-    textDecoration: 'none',
-    boxShadow: '0 4px 12px rgba(22,163,74,0.25)',
-    transition: 'all 0.2s',
-  },
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-    gap: '24px',
-  },
-  skeletonGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-    gap: '24px',
-  },
-  skeletonCard: {
-    height: '320px',
-    borderRadius: '16px',
-  },
-  empty: {
-    textAlign: 'center',
-    padding: '80px 24px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '16px',
-  },
-  emptyIcon: { fontSize: '64px' },
-  emptyTitle: {
-    fontSize: '22px',
-    fontWeight: '700',
-    color: '#111827',
-  },
-  emptyText: {
-    fontSize: '16px',
-    color: '#6b7280',
-    maxWidth: '360px',
-  },
-  emptyBtn: {
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '12px 24px',
-    borderRadius: '50px',
-    fontSize: '15px',
-    fontWeight: '700',
-    textDecoration: 'none',
-    marginTop: '8px',
-    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
-  },
-
-  // CTA
-  ctaBanner: {
-    background: 'linear-gradient(135deg, #14532d, #15803d)',
-    margin: '0 24px 40px',
-    borderRadius: '24px',
-    padding: '48px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    overflow: 'hidden',
-    position: 'relative',
-    maxWidth: '1232px',
-    marginLeft: 'auto',
-    marginRight: 'auto',
-  },
-  ctaContent: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
-  },
-  ctaTitle: {
-    fontSize: '28px',
-    fontWeight: '800',
-    color: '#ffffff',
-  },
-  ctaText: {
-    fontSize: '16px',
-    color: 'rgba(255,255,255,0.75)',
-    maxWidth: '400px',
-  },
-  ctaBtn: {
-    display: 'inline-block',
-    background: '#ffffff',
-    color: '#15803d',
-    padding: '12px 24px',
-    borderRadius: '50px',
-    fontSize: '15px',
-    fontWeight: '700',
-    textDecoration: 'none',
-    marginTop: '8px',
-    width: 'fit-content',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-  },
-  ctaDecor: {
-    fontSize: '120px',
-    opacity: 0.15,
-    position: 'absolute',
-    right: '40px',
-    top: '50%',
-    transform: 'translateY(-50%)',
-  },
-
-  
 }
