@@ -3,16 +3,16 @@ import { plantsAPI } from "../api/plants";
 import toast from "react-hot-toast";
 
 const CARE_COLORS = {
-  Easy: { bg: "#dcfce7", color: "#15803d", icon: "😊" },
-  Moderate: { bg: "#fef3c7", color: "#b45309", icon: "🤔" },
-  Hard: { bg: "#fee2e2", color: "#b91c1c", icon: "😰" },
+  Easy: { bg: "bg-[#dcfce7]", color: "text-[#15803d]", icon: "" },
+  Moderate: { bg: "bg-[#fef3c7]", color: "text-[#b45309]", icon: "" },
+  Hard: { bg: "bg-[#fee2e2]", color: "text-[#b91c1c]", icon: "" },
 };
 
 const FILTERS = [
   { label: "All", value: "" },
-  { label: "😊 Easy", value: "Easy" },
-  { label: "🤔 Moderate", value: "Moderate" },
-  { label: "😰 Hard", value: "Hard" },
+  { label: "Easy", value: "Easy" },
+  { label: "Moderate", value: "Moderate" },
+  { label: "Hard", value: "Hard" },
 ];
 
 export default function PlantsPage() {
@@ -27,7 +27,7 @@ export default function PlantsPage() {
   const [externalPage, setExternalPage] = useState(1);
   const [externalTotal, setExternalTotal] = useState(0);
 
-const totalPages = Math.ceil(externalTotal / 30);
+  const totalPages = Math.ceil(externalTotal / 30);
 
   const fetchPlants = async (params = {}) => {
     setLoading(true);
@@ -37,26 +37,18 @@ const totalPages = Math.ceil(externalTotal / 30);
 
       const localPlants = res.data.results || [];
 
-      // Show local plants if available
       if (localPlants.length > 0) {
         setPlants(localPlants);
         setExternalResults([]);
         return;
       }
 
-      // Determine search term for Perenual
-      const query =
-        params.search?.trim() ||
-        search.trim() ||
-        "plant"; // default category
+      const query = params.search?.trim() || search.trim() || "plant";
 
       console.log("Loading Perenual:", query);
 
       const page = params.page || 1;
-      const external = await plantsAPI.searchPerenual(
-          query,
-          page
-      );
+      const external = await plantsAPI.searchPerenual(query, page);
 
       console.log("PERENUAL:", external.data);
 
@@ -135,40 +127,46 @@ const totalPages = Math.ceil(externalTotal / 30);
   const hasValidImage = (url) =>
     url && !url.includes("upgrade") && !url.includes("placeholder");
 
+  const getCareStyles = (plant) => {
+    const isExternal = !!plant.perenual_id;
+    if (isExternal) {
+      return { bg: "bg-[#EEF2FF]", color: "text-[#4338CA]", icon: "🌿" };
+    }
+    return CARE_COLORS[plant.care_level] || CARE_COLORS.Easy;
+  };
+
   return (
-    <div className="nature-bg" style={styles.page}>
+    <div className="min-h-screen bg-gradient-to-br from-[#f0fdf4] via-white to-[#f0fdf4]">
       {/* ── Header ──────────────────────────── */}
-      <div style={styles.header}>
-        <div style={styles.headerBg} />
-        <div style={styles.headerContent}>
-          <div className="fade-up" style={styles.headerBadge}>
+      <div className="relative bg-gradient-to-br from-[#14532d] via-[#15803d] to-[#16a34a] py-15 px-6 pb-20 overflow-hidden text-center">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(74,222,128,0.1)_0%,transparent_60%)]" />
+        <div className="relative max-w-[600px] mx-auto flex flex-col items-center gap-4">
+          <div className="bg-white/15 backdrop-blur-[8px] text-white px-[18px] py-1.5 rounded-[50px] text-[13px] font-semibold border border-white/20 animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards]">
             Plant Encyclopedia
           </div>
-          <h1 className="fade-up stagger-1" style={styles.headerTitle}>
+          <h1 className="text-[44px] font-extrabold text-white tracking-[-1px] animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0 [animation-delay:0.1s]">
             Discover Plants
           </h1>
-          <p className="fade-up stagger-2" style={styles.headerSubtitle}>
+          <p className="text-base text-white/80 animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0 [animation-delay:0.2s]">
             Browse our catalog of {plants.length || externalResults.length}+ plants with care guides
           </p>
 
           <form
-            className="fade-up stagger-3"
             onSubmit={handleSearch}
-            style={styles.searchForm}
+            className="flex gap-2 w-full bg-white/12 backdrop-blur-[12px] border border-white/20 rounded-xl p-2 animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0 [animation-delay:0.3s]"
           >
-            <div style={styles.searchInputWrapper}>
-              <span></span>
+            <div className="flex-1 flex items-center gap-2 bg-white rounded-lg px-3 py-0 text-base">
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by name, type..."
-                style={styles.searchInput}
+                className="flex-1 border-none bg-transparent py-2.5 text-[15px] text-[#111827] focus:outline-none"
               />
               {search && (
                 <button
                   type="button"
                   onClick={handleReset}
-                  style={styles.clearBtn}
+                  className="bg-[#f3f4f6] border-none rounded-full w-6 h-6 cursor-pointer text-xs text-[#6b7280] flex items-center justify-center flex-shrink-0"
                 >
                   ✕
                 </button>
@@ -177,47 +175,47 @@ const totalPages = Math.ceil(externalTotal / 30);
             <select
               value={indoor}
               onChange={(e) => setIndoor(e.target.value)}
-              style={styles.searchSelect}
+              className="bg-white/15 border border-white/20 text-white px-3.5 py-2.5 rounded-lg text-[14px] cursor-pointer"
             >
               <option value="">All plants</option>
               <option value="true">Indoor</option>
               <option value="false">Outdoor</option>
             </select>
-            <button type="submit" style={styles.searchBtn}>
+            <button
+              type="submit"
+              className="bg-white text-[#16a34a] px-5 py-2.5 rounded-lg text-[14px] font-bold cursor-pointer border-none flex-shrink-0 hover:bg-[#f0fdf4] transition-colors duration-200"
+            >
               Search
             </button>
           </form>
         </div>
       </div>
 
-      <div style={styles.container}>
+      <div className="max-w-[1280px] mx-auto px-6 py-8 pb-15">
         {/* Care level filters */}
-        <div className="fade-up" style={styles.filterRow}>
-          <span style={styles.filterLabel}>Care level:</span>
-          <div style={styles.filterChips}>
+        <div className="flex items-center gap-3 mb-7 flex-wrap animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards]">
+          <span className="text-[14px] font-semibold text-[#374151] flex-shrink-0">
+            Care level:
+          </span>
+          <div className="flex gap-2 flex-wrap">
             {FILTERS.map((f) => (
               <button
                 key={f.value}
                 onClick={() => handleCareFilter(f.value)}
-                style={{
-                  ...styles.filterChip,
-                  background: careLevel === f.value ? "#16a34a" : "#ffffff",
-                  color: careLevel === f.value ? "#ffffff" : "#374151",
-                  boxShadow:
-                    careLevel === f.value
-                      ? "0 4px 12px rgba(22,163,74,0.3)"
-                      : "0 1px 4px rgba(0,0,0,0.06)",
-                  border:
-                    careLevel === f.value
-                      ? "1.5px solid #16a34a"
-                      : "1.5px solid #e5e7eb",
-                }}
+                className={`
+                  px-4 py-1.5 rounded-[50px] text-[13px] font-semibold
+                  transition-all duration-200 cursor-pointer
+                  ${careLevel === f.value 
+                    ? 'bg-[#16a34a] text-white border-[1.5px] border-[#16a34a] shadow-[0_4px_12px_rgba(22,163,74,0.3)]' 
+                    : 'bg-white text-[#374151] border-[1.5px] border-[#e5e7eb] shadow-[0_1px_4px_rgba(0,0,0,0.06)]'
+                  }
+                `}
               >
                 {f.label}
               </button>
             ))}
           </div>
-          <span style={styles.resultCount}>
+          <span className="ml-auto text-[14px] text-[#9ca3af] font-medium">
             {plants.length + externalResults.length} result
             {plants.length + externalResults.length !== 1 ? "s" : ""}
           </span>
@@ -225,49 +223,46 @@ const totalPages = Math.ceil(externalTotal / 30);
 
         {/* Plants grid */}
         {loading ? (
-          <div style={styles.skeletonGrid}>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-              <div key={i} className="skeleton" style={styles.skeletonCard} />
+              <div
+                key={i}
+                className="h-[280px] rounded-2xl bg-gradient-to-r from-[#e5e7eb] via-[#f3f4f6] to-[#e5e7eb] bg-[length:200%_auto] animate-[shimmer_1.5s_linear_infinite]"
+              />
             ))}
           </div>
         ) : plants.length === 0 && externalResults.length === 0 ? (
-          <div style={styles.empty}>
-            <span style={styles.emptyIcon} className="float">
-              🌱
-            </span>
-            <h3 style={styles.emptyTitle}>No plants found</h3>
-            <p style={styles.emptyText}>Try a different search term</p>
-            <button onClick={handleReset} style={styles.resetBtn}>
+          <div className="text-center py-20 px-6 flex flex-col items-center gap-3">
+            <span className="text-[56px] inline-block animate-[float_3s_ease-in-out_infinite]">🌱</span>
+            <h3 className="text-[22px] font-bold text-[#111827]">No plants found</h3>
+            <p className="text-base text-[#6b7280]">Try a different search term</p>
+            <button
+              onClick={handleReset}
+              className="bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white px-6 py-2.5 rounded-[50px] text-[14px] font-bold cursor-pointer border-none mt-2 hover:shadow-[0_4px_16px_rgba(22,163,74,0.3)] transition-all duration-200"
+            >
               Clear filters
             </button>
           </div>
         ) : (
-          <div style={styles.grid}>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
             {[...plants, ...externalResults].map((plant, i) => {
               const isExternal = !!plant.perenual_id;
-
-              const care = isExternal
-                ? { bg: "#EEF2FF", color: "#4338CA", icon: "🌿" }
-                : CARE_COLORS[plant.care_level] || CARE_COLORS.Easy;
+              const care = getCareStyles(plant);
 
               return (
                 <div
                   key={plant.id || plant.perenual_id}
-                  className="fade-up card-hover"
-                  style={{
-                    ...styles.plantCard,
-                    animationDelay: `${i * 0.04}s`,
-                    opacity: 0,
-                  }}
+                  className="bg-white rounded-2xl overflow-hidden border border-[rgba(20,83,45,0.06)] shadow-[0_2px_8px_rgba(20,83,45,0.06)] transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(20,83,45,0.1)] cursor-pointer animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0"
+                  style={{ animationDelay: `${i * 0.04}s` }}
                   onClick={() => setSelected(plant)}
                 >
                   {/* Image */}
-                  <div style={styles.plantImageArea}>
+                  <div className="h-[140px] bg-gradient-to-br from-[#dcfce7] to-[#bbf7d0] flex items-center justify-center relative overflow-hidden">
                     {hasValidImage(plant.image_url) ? (
                       <img
                         src={plant.image_url}
                         alt={plant.name}
-                        style={styles.plantImage}
+                        className="w-full h-full object-cover absolute inset-0"
                         onError={(e) => {
                           e.target.style.display = "none";
                           e.target.nextSibling.style.display = "flex";
@@ -276,73 +271,55 @@ const totalPages = Math.ceil(externalTotal / 30);
                     ) : null}
 
                     <div
-                      style={{
-                        ...styles.plantEmojiWrapper,
-                        display: hasValidImage(plant.image_url)
-                          ? "none"
-                          : "flex",
-                      }}
+                      className={`
+                        text-[48px] w-full h-full items-center justify-center absolute inset-0
+                        ${hasValidImage(plant.image_url) ? 'hidden' : 'flex'}
+                      `}
                     >
                       {isExternal ? "🌿" : "🌱"}
                     </div>
 
-                    <div
-                      style={{
-                        ...styles.careBadge,
-                        background: care.bg,
-                        color: care.color,
-                      }}
-                    >
-                      {isExternal
-                        ? "🌐 Perenual"
-                        : `${care.icon} ${plant.care_level}`}
+                    <div className={`absolute top-2.5 left-2.5 px-2.5 py-1 rounded-[50px] text-[11px] font-bold z-[1] ${care.bg} ${care.color}`}>
+                      {isExternal ? "🌐 Perenual" : `${care.icon} ${plant.care_level}`}
                     </div>
 
                     {!isExternal && plant.indoor && (
-                      <div style={styles.indoorBadge}>🏠 Indoor</div>
+                      <div className="absolute top-2.5 right-2.5 bg-white/90 text-[#374151] px-2.5 py-1 rounded-[50px] text-[11px] font-semibold z-[1]">
+                        🏠 Indoor
+                      </div>
                     )}
                   </div>
 
                   {/* Content */}
-                  <div style={styles.plantContent}>
-                    <h3 style={styles.plantName}>{plant.name}</h3>
+                  <div className="p-4 flex flex-col gap-1.5">
+                    <h3 className="text-[15px] font-bold text-[#111827]">{plant.name}</h3>
+                    <p className="text-xs text-[#9ca3af] italic">{plant.scientific_name}</p>
+                    {!isExternal && <p className="text-xs text-[#6b7280]">{plant.family}</p>}
 
-                    <p style={styles.scientificName}>
-                      {plant.scientific_name}
-                    </p>
-
-                    {!isExternal && (
-                      <p style={styles.plantFamily}>{plant.family}</p>
-                    )}
-
-                    <div style={styles.plantDetails}>
+                    <div className="flex gap-1.5 flex-wrap mt-1">
                       {(plant.water_frequency || plant.watering) && (
-                        <div style={styles.detailChip}>
+                        <div className="text-[11px] text-[#374151] bg-[#f3f4f6] px-2 py-0.5 rounded-md font-medium">
                           💧 {plant.water_frequency || plant.watering}
                         </div>
                       )}
-
                       {plant.sunlight && (
-                        <div style={styles.detailChip}>
-                          ☀️{" "}
-                          {Array.isArray(plant.sunlight)
-                            ? plant.sunlight.join(", ")
-                            : plant.sunlight}
+                        <div className="text-[11px] text-[#374151] bg-[#f3f4f6] px-2 py-0.5 rounded-md font-medium">
+                          ☀️ {Array.isArray(plant.sunlight) ? plant.sunlight.join(", ") : plant.sunlight}
                         </div>
                       )}
                     </div>
 
-                    <div style={styles.plantFooter}>
+                    <div className="flex justify-between items-center mt-2 pt-2 border-t border-[#f3f4f6]">
                       {isExternal ? (
-                        <span style={styles.viewMore}>
+                        <span className="text-xs text-[#16a34a] font-semibold">
                           View details →
                         </span>
                       ) : plant.toxic_to_pets ? (
-                        <span style={styles.toxicTag}>
+                        <span className="text-[11px] text-[#b91c1c] bg-[#fee2e2] px-2 py-0.5 rounded-md font-semibold">
                           ⚠️ Toxic to pets
                         </span>
                       ) : (
-                        <span style={styles.safeTag}>
+                        <span className="text-[11px] text-[#15803d] bg-[#dcfce7] px-2 py-0.5 rounded-md font-semibold">
                           ✅ Pet safe
                         </span>
                       )}
@@ -354,47 +331,74 @@ const totalPages = Math.ceil(externalTotal / 30);
           </div>
         )}
 
-      
+        {/* Pagination for external results */}
         {externalResults.length > 0 && totalPages > 1 && (
-          <div style={{display:"flex",justifyContent:"center",gap:"12px",marginTop:"24px"}}>
-            <button disabled={externalPage===1} onClick={()=>{
-              const p=externalPage-1;
-              searchExternal(search || "plant", p);
-            }}>Previous</button>
+          <div className="flex justify-center gap-3 mt-6">
+            <button
+              disabled={externalPage === 1}
+              onClick={() => {
+                const p = externalPage - 1;
+                searchExternal(search || "plant", p);
+              }}
+              className={`
+                px-4 py-2 rounded-lg text-[14px] font-semibold border-none
+                ${externalPage === 1 
+                  ? 'bg-[#e5e7eb] text-[#9ca3af] cursor-not-allowed' 
+                  : 'bg-[#16a34a] text-white cursor-pointer hover:bg-[#15803d] transition-colors duration-200'
+                }
+              `}
+            >
+              Previous
+            </button>
 
-            <span>Page {externalPage} of {totalPages}</span>
+            <span className="flex items-center text-[14px] text-[#374151] font-medium">
+              Page {externalPage} of {totalPages}
+            </span>
 
-            <button disabled={externalPage===totalPages} onClick={()=>{
-              const p=externalPage+1;
-              searchExternal(search || "plant", p);
-            }}>Next</button>
+            <button
+              disabled={externalPage === totalPages}
+              onClick={() => {
+                const p = externalPage + 1;
+                searchExternal(search || "plant", p);
+              }}
+              className={`
+                px-4 py-2 rounded-lg text-[14px] font-semibold border-none
+                ${externalPage === totalPages 
+                  ? 'bg-[#e5e7eb] text-[#9ca3af] cursor-not-allowed' 
+                  : 'bg-[#16a34a] text-white cursor-pointer hover:bg-[#15803d] transition-colors duration-200'
+                }
+              `}
+            >
+              Next
+            </button>
           </div>
         )}
-
-</div>
+      </div>
 
       {/* ── Plant Detail Modal ───────────────── */}
       {selected && (
-        <div style={styles.overlay} onClick={() => setSelected(null)}>
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-[4px] flex items-center justify-center z-[1000] p-6"
+          onClick={() => setSelected(null)}
+        >
           <div
-            style={styles.modal}
-            className="scale-in"
+            className="bg-white rounded-2xl w-full max-w-[520px] max-h-[85vh] overflow-y-auto relative animate-[scaleIn_0.3s_cubic-bezier(0.16,1,0.3,1)_forwards]"
             onClick={(e) => e.stopPropagation()}
           >
             <button
-              style={styles.closeBtn}
+              className="absolute top-4 right-4 bg-white/90 border-none rounded-full w-9 h-9 cursor-pointer text-[14px] text-[#374151] font-bold z-10 flex items-center justify-center shadow-[0_2px_8px_rgba(0,0,0,0.15)] hover:bg-white transition-colors duration-200"
               onClick={() => setSelected(null)}
             >
               ✕
             </button>
 
             {/* Modal image */}
-            <div style={styles.modalImageArea}>
+            <div className="h-[200px] bg-gradient-to-br from-[#dcfce7] to-[#bbf7d0] flex items-center justify-center relative rounded-t-2xl overflow-hidden">
               {hasValidImage(selected.image_url) ? (
                 <img
                   src={selected.image_url}
                   alt={selected.name}
-                  style={styles.modalImage}
+                  className="w-full h-full object-cover absolute inset-0"
                   onError={(e) => {
                     e.target.style.display = "none";
                     e.target.nextSibling.style.display = "flex";
@@ -402,85 +406,70 @@ const totalPages = Math.ceil(externalTotal / 30);
                 />
               ) : null}
               <div
-                style={{
-                  fontSize: "64px",
-                  display: hasValidImage(selected.image_url) ? "none" : "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "100%",
-                  height: "100%",
-                  position: "absolute",
-                  inset: 0,
-                  background: "linear-gradient(145deg, #dcfce7, #bbf7d0)",
-                }}
+                className={`
+                  text-[64px] items-center justify-center w-full h-full absolute inset-0
+                  ${hasValidImage(selected.image_url) ? 'hidden' : 'flex'}
+                `}
+                style={{ background: "linear-gradient(145deg, #dcfce7, #bbf7d0)" }}
               >
                 🌱
               </div>
-              <div
-                style={{
-                  ...styles.modalCareBadge,
-                  background: (
-                    CARE_COLORS[selected.care_level] || CARE_COLORS.Easy
-                  ).bg,
-                  color: (
-                    CARE_COLORS[selected.care_level] || CARE_COLORS.Easy
-                  ).color,
-                }}
-              >
-                {(CARE_COLORS[selected.care_level] || CARE_COLORS.Easy).icon}{" "}
-                {selected.care_level || "Easy"} care
+              <div className={`absolute bottom-4 left-4 px-3.5 py-1.5 rounded-[50px] text-[13px] font-bold z-[1] backdrop-blur-[8px] ${(CARE_COLORS[selected.care_level] || CARE_COLORS.Easy).bg} ${(CARE_COLORS[selected.care_level] || CARE_COLORS.Easy).color}`}>
+                {(CARE_COLORS[selected.care_level] || CARE_COLORS.Easy).icon} {selected.care_level || "Easy"} care
               </div>
             </div>
 
             {/* Modal content */}
-            <div style={styles.modalContent}>
-              <h2 style={styles.modalTitle}>{selected.name}</h2>
-              <p style={styles.modalScientific}>{selected.scientific_name}</p>
-              <p style={styles.modalFamily}>{selected.family}</p>
+            <div className="p-6 flex flex-col gap-3">
+              <h2 className="text-2xl font-extrabold text-[#111827]">{selected.name}</h2>
+              <p className="text-[14px] text-[#9ca3af] italic">{selected.scientific_name}</p>
+              <p className="text-[13px] text-[#6b7280]">{selected.family}</p>
 
               {selected.description && (
-                <p style={styles.modalDesc}>{selected.description}</p>
+                <p className="text-[15px] text-[#4b5563] leading-[1.7] bg-[#f9fafb] px-3.5 py-3.5 rounded-xl">
+                  {selected.description}
+                </p>
               )}
 
-              <div style={styles.careGrid}>
+              <div className="grid grid-cols-2 gap-2.5 mt-1">
                 {[
                   { icon: "☀️", label: "Sunlight", val: selected.sunlight },
-                  {
-                    icon: "💧",
-                    label: "Watering",
-                    val: selected.water_frequency,
-                  },
-                  {
-                    icon: "🌡️",
-                    label: "Temperature",
-                    val: selected.temperature,
-                  },
+                  { icon: "💧", label: "Watering", val: selected.water_frequency },
+                  { icon: "🌡️", label: "Temperature", val: selected.temperature },
                   { icon: "💦", label: "Humidity", val: selected.humidity },
                 ].map(
                   (item) =>
                     item.val && (
-                      <div key={item.label} style={styles.careCard}>
-                        <span style={styles.careIcon}>{item.icon}</span>
+                      <div key={item.label} className="flex items-start gap-2.5 bg-[#f0fdf4] p-3 rounded-xl border border-[#bbf7d0]">
+                        <span className="text-xl flex-shrink-0">{item.icon}</span>
                         <div>
-                          <p style={styles.careLabel}>{item.label}</p>
-                          <p style={styles.careVal}>{item.val}</p>
+                          <p className="text-[11px] text-[#6b7280] font-semibold uppercase mb-0.5">
+                            {item.label}
+                          </p>
+                          <p className="text-[13px] text-[#111827] font-medium">{item.val}</p>
                         </div>
                       </div>
                     )
                 )}
               </div>
 
-              <div style={styles.modalTags}>
+              <div className="flex flex-wrap gap-2 mt-1">
                 {selected.toxic_to_pets ? (
-                  <span style={styles.toxicTag}>⚠️ Toxic to pets</span>
+                  <span className="text-[11px] text-[#b91c1c] bg-[#fee2e2] px-3 py-1 rounded-[50px] font-semibold">
+                    ⚠️ Toxic to pets
+                  </span>
                 ) : (
-                  <span style={styles.safeTag}>✅ Pet safe</span>
+                  <span className="text-[11px] text-[#15803d] bg-[#dcfce7] px-3 py-1 rounded-[50px] font-semibold">
+                    ✅ Pet safe
+                  </span>
                 )}
                 {selected.indoor && (
-                  <span style={styles.indoorTag}>🏠 Indoor plant</span>
+                  <span className="bg-[#e0f2fe] text-[#0369a1] px-3 py-1 rounded-[50px] text-xs font-semibold">
+                    🏠 Indoor plant
+                  </span>
                 )}
                 {selected.tags?.map((tag) => (
-                  <span key={tag} style={styles.tag}>
+                  <span key={tag} className="bg-[#f3f4f6] text-[#6b7280] px-2.5 py-1 rounded-[50px] text-xs font-medium">
                     #{tag}
                   </span>
                 ))}
@@ -491,491 +480,23 @@ const totalPages = Math.ceil(externalTotal / 30);
       )}
 
       <style>{`
-        .fade-up { animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
-        .scale-in { animation: scaleIn 0.3s cubic-bezier(0.16,1,0.3,1) forwards; }
-        .card-hover { transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; }
-        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(20,83,45,0.1); }
-        .float { animation: float 3s ease-in-out infinite; }
-        .skeleton { background: linear-gradient(90deg,#e5e7eb 25%,#f3f4f6 50%,#e5e7eb 75%); background-size: 200% auto; animation: shimmer 1.5s linear infinite; border-radius: 16px; }
-        .stagger-1 { animation-delay: 0.1s; opacity: 0; }
-        .stagger-2 { animation-delay: 0.2s; opacity: 0; }
-        .stagger-3 { animation-delay: 0.3s; opacity: 0; }
-        @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes scaleIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
-        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-        @keyframes shimmer { 0%{background-position:-200% center} 100%{background-position:200% center} }
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scaleIn {
+          from { opacity: 0; transform: scale(0.95); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-8px); }
+        }
+        @keyframes shimmer {
+          0% { background-position: -200% center; }
+          100% { background-position: 200% center; }
+        }
       `}</style>
     </div>
   );
 }
-
-const styles = {
-  page: { minHeight: "100vh" },
-  header: {
-    position: "relative",
-    background: "linear-gradient(145deg, #14532d, #15803d, #16a34a)",
-    padding: "60px 24px 80px",
-    overflow: "hidden",
-    textAlign: "center",
-  },
-  headerBg: {
-    position: "absolute",
-    inset: 0,
-    background:
-      "radial-gradient(circle at 30% 50%, rgba(74,222,128,0.1) 0%, transparent 60%)",
-  },
-  headerContent: {
-    position: "relative",
-    maxWidth: "600px",
-    margin: "0 auto",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "16px",
-  },
-  headerBadge: {
-    background: "rgba(255,255,255,0.15)",
-    backdropFilter: "blur(8px)",
-    color: "#ffffff",
-    padding: "6px 18px",
-    borderRadius: "50px",
-    fontSize: "13px",
-    fontWeight: "600",
-    border: "1px solid rgba(255,255,255,0.2)",
-  },
-  headerTitle: {
-    fontSize: "44px",
-    fontWeight: "800",
-    color: "#ffffff",
-    letterSpacing: "-1px",
-  },
-  headerSubtitle: {
-    fontSize: "16px",
-    color: "rgba(255,255,255,0.8)",
-  },
-  searchForm: {
-    display: "flex",
-    gap: "8px",
-    width: "100%",
-    background: "rgba(255,255,255,0.12)",
-    backdropFilter: "blur(12px)",
-    border: "1px solid rgba(255,255,255,0.2)",
-    borderRadius: "14px",
-    padding: "8px",
-  },
-  searchInputWrapper: {
-    flex: 1,
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    background: "#ffffff",
-    borderRadius: "8px",
-    padding: "0 12px",
-    fontSize: "16px",
-  },
-  searchInput: {
-    flex: 1,
-    border: "none",
-    background: "transparent",
-    padding: "10px 0",
-    fontSize: "15px",
-    color: "#111827",
-  },
-  clearBtn: {
-    background: "#f3f4f6",
-    border: "none",
-    borderRadius: "50%",
-    width: "24px",
-    height: "24px",
-    cursor: "pointer",
-    fontSize: "12px",
-    color: "#6b7280",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-  },
-  searchSelect: {
-    background: "rgba(255,255,255,0.15)",
-    border: "1px solid rgba(255,255,255,0.2)",
-    color: "#ffffff",
-    padding: "10px 14px",
-    borderRadius: "8px",
-    fontSize: "14px",
-    cursor: "pointer",
-  },
-  searchBtn: {
-    background: "#ffffff",
-    color: "#16a34a",
-    padding: "10px 20px",
-    borderRadius: "8px",
-    fontSize: "14px",
-    fontWeight: "700",
-    cursor: "pointer",
-    border: "none",
-    flexShrink: 0,
-  },
-  container: {
-    maxWidth: "1280px",
-    margin: "0 auto",
-    padding: "32px 24px 60px",
-  },
-  filterRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    marginBottom: "28px",
-    flexWrap: "wrap",
-  },
-  filterLabel: {
-    fontSize: "14px",
-    fontWeight: "600",
-    color: "#374151",
-    flexShrink: 0,
-  },
-  filterChips: { display: "flex", gap: "8px", flexWrap: "wrap" },
-  filterChip: {
-    padding: "7px 16px",
-    borderRadius: "50px",
-    fontSize: "13px",
-    fontWeight: "600",
-    cursor: "pointer",
-    transition: "all 0.2s",
-  },
-  resultCount: {
-    marginLeft: "auto",
-    fontSize: "14px",
-    color: "#9ca3af",
-    fontWeight: "500",
-  },
-  skeletonGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-    gap: "20px",
-  },
-  skeletonCard: { height: "280px" },
-  empty: {
-    textAlign: "center",
-    padding: "80px 24px",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "12px",
-  },
-  emptyIcon: { fontSize: "56px" },
-  emptyTitle: { fontSize: "22px", fontWeight: "700", color: "#111827" },
-  emptyText: { fontSize: "16px", color: "#6b7280" },
-  resetBtn: {
-    background: "linear-gradient(135deg, #16a34a, #22c55e)",
-    color: "#ffffff",
-    padding: "10px 24px",
-    borderRadius: "50px",
-    fontSize: "14px",
-    fontWeight: "700",
-    cursor: "pointer",
-    border: "none",
-    marginTop: "8px",
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-    gap: "20px",
-  },
-  plantCard: {
-    background: "#ffffff",
-    borderRadius: "16px",
-    overflow: "hidden",
-    border: "1px solid rgba(20,83,45,0.06)",
-    boxShadow: "0 2px 8px rgba(20,83,45,0.06)",
-  },
-  plantImageArea: {
-    height: "140px",
-    background: "linear-gradient(145deg, #dcfce7, #bbf7d0)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
-    overflow: "hidden",
-  },
-  plantImage: {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    position: "absolute",
-    inset: 0,
-  },
-  plantEmojiWrapper: {
-    fontSize: "48px",
-    width: "100%",
-    height: "100%",
-    alignItems: "center",
-    justifyContent: "center",
-    position: "absolute",
-    inset: 0,
-  },
-  careBadge: {
-    position: "absolute",
-    top: "10px",
-    left: "10px",
-    padding: "4px 10px",
-    borderRadius: "50px",
-    fontSize: "11px",
-    fontWeight: "700",
-    zIndex: 1,
-  },
-  indoorBadge: {
-    position: "absolute",
-    top: "10px",
-    right: "10px",
-    background: "rgba(255,255,255,0.9)",
-    color: "#374151",
-    padding: "4px 10px",
-    borderRadius: "50px",
-    fontSize: "11px",
-    fontWeight: "600",
-    zIndex: 1,
-  },
-  plantContent: {
-    padding: "16px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "6px",
-  },
-  plantName: { fontSize: "15px", fontWeight: "700", color: "#111827" },
-  scientificName: {
-    fontSize: "12px",
-    color: "#9ca3af",
-    fontStyle: "italic",
-  },
-  plantFamily: { fontSize: "12px", color: "#6b7280" },
-  plantDetails: {
-    display: "flex",
-    gap: "6px",
-    flexWrap: "wrap",
-    marginTop: "4px",
-  },
-  detailChip: {
-    fontSize: "11px",
-    color: "#374151",
-    background: "#f3f4f6",
-    padding: "3px 8px",
-    borderRadius: "6px",
-    fontWeight: "500",
-  },
-  plantFooter: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: "8px",
-    paddingTop: "8px",
-    borderTop: "1px solid #f3f4f6",
-  },
-  toxicTag: {
-    fontSize: "11px",
-    color: "#b91c1c",
-    background: "#fee2e2",
-    padding: "3px 8px",
-    borderRadius: "6px",
-    fontWeight: "600",
-  },
-  safeTag: {
-    fontSize: "11px",
-    color: "#15803d",
-    background: "#dcfce7",
-    padding: "3px 8px",
-    borderRadius: "6px",
-    fontWeight: "600",
-  },
-  viewMore: {
-    fontSize: "12px",
-    color: "#16a34a",
-    fontWeight: "600",
-  },
-  externalSection: { marginTop: "48px" },
-  externalHeader: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    marginBottom: "20px",
-    paddingTop: "32px",
-    borderTop: "2px dashed #e5e7eb",
-  },
-  externalTitle: { fontSize: "20px", fontWeight: "700", color: "#111827" },
-  externalBadge: {
-    background: "#ede9fe",
-    color: "#7c3aed",
-    padding: "4px 12px",
-    borderRadius: "50px",
-    fontSize: "12px",
-    fontWeight: "700",
-  },
-  externalCard: {
-    background: "#ffffff",
-    borderRadius: "16px",
-    overflow: "hidden",
-    border: "1px solid rgba(124,58,237,0.1)",
-    boxShadow: "0 2px 8px rgba(124,58,237,0.06)",
-  },
-  externalImageArea: {
-    height: "140px",
-    position: "relative",
-    overflow: "hidden",
-    background: "#f5f3ff",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  externalImage: {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    position: "absolute",
-    inset: 0,
-  },
-  perenualBadge: {
-    position: "absolute",
-    top: "10px",
-    right: "10px",
-    background: "#ede9fe",
-    color: "#7c3aed",
-    padding: "3px 10px",
-    borderRadius: "50px",
-    fontSize: "11px",
-    fontWeight: "700",
-    zIndex: 1,
-  },
-  overlay: {
-    position: "fixed",
-    inset: 0,
-    background: "rgba(0,0,0,0.6)",
-    backdropFilter: "blur(4px)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 1000,
-    padding: "24px",
-  },
-  modal: {
-    background: "#ffffff",
-    borderRadius: "24px",
-    width: "100%",
-    maxWidth: "520px",
-    maxHeight: "85vh",
-    overflowY: "auto",
-    position: "relative",
-  },
-  closeBtn: {
-    position: "absolute",
-    top: "16px",
-    right: "16px",
-    background: "rgba(255,255,255,0.9)",
-    border: "none",
-    borderRadius: "50%",
-    width: "36px",
-    height: "36px",
-    cursor: "pointer",
-    fontSize: "14px",
-    color: "#374151",
-    fontWeight: "700",
-    zIndex: 10,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-  },
-  modalImageArea: {
-    height: "200px",
-    background: "linear-gradient(145deg, #dcfce7, #bbf7d0)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
-    borderRadius: "24px 24px 0 0",
-    overflow: "hidden",
-  },
-  modalImage: {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    position: "absolute",
-    inset: 0,
-  },
-  modalCareBadge: {
-    position: "absolute",
-    bottom: "16px",
-    left: "16px",
-    padding: "6px 14px",
-    borderRadius: "50px",
-    fontSize: "13px",
-    fontWeight: "700",
-    zIndex: 1,
-    backdropFilter: "blur(8px)",
-  },
-  modalContent: {
-    padding: "24px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "12px",
-  },
-  modalTitle: { fontSize: "24px", fontWeight: "800", color: "#111827" },
-  modalScientific: {
-    fontSize: "14px",
-    color: "#9ca3af",
-    fontStyle: "italic",
-  },
-  modalFamily: { fontSize: "13px", color: "#6b7280" },
-  modalDesc: {
-    fontSize: "15px",
-    color: "#4b5563",
-    lineHeight: "1.7",
-    background: "#f9fafb",
-    padding: "14px",
-    borderRadius: "12px",
-  },
-  careGrid: {
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: "10px",
-    marginTop: "4px",
-  },
-  careCard: {
-    display: "flex",
-    alignItems: "flex-start",
-    gap: "10px",
-    background: "#f0fdf4",
-    padding: "12px",
-    borderRadius: "12px",
-    border: "1px solid #bbf7d0",
-  },
-  careIcon: { fontSize: "20px", flexShrink: 0 },
-  careLabel: {
-    fontSize: "11px",
-    color: "#6b7280",
-    fontWeight: "600",
-    textTransform: "uppercase",
-    marginBottom: "2px",
-  },
-  careVal: { fontSize: "13px", color: "#111827", fontWeight: "500" },
-  modalTags: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "8px",
-    marginTop: "4px",
-  },
-  indoorTag: {
-    background: "#e0f2fe",
-    color: "#0369a1",
-    padding: "4px 12px",
-    borderRadius: "50px",
-    fontSize: "12px",
-    fontWeight: "600",
-  },
-  tag: {
-    background: "#f3f4f6",
-    color: "#6b7280",
-    padding: "4px 10px",
-    borderRadius: "50px",
-    fontSize: "12px",
-    fontWeight: "500",
-  },
-};

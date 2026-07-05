@@ -8,9 +8,9 @@ import ImageGallery from '../components/ImageGallery'
 import { useWindowSize } from '../hooks/useWindowSize'
 
 const EXCHANGE_CONFIG = {
-  free: { label: 'Free', bg: '#dcfce7', color: '#15803d', icon: '🎁' },
-  trade: { label: 'Trade', bg: '#dbeafe', color: '#1d4ed8', icon: '🔄' },
-  sell: { label: 'Sell', bg: '#fef3c7', color: '#b45309', icon: '💰' },
+  free: { label: 'Free', bg: 'bg-[#dcfce7]', color: 'text-[#15803d]', icon: '🎁' },
+  trade: { label: 'Trade', bg: 'bg-[#dbeafe]', color: 'text-[#1d4ed8]', icon: '🔄' },
+  sell: { label: 'Sell', bg: 'bg-[#fef3c7]', color: 'text-[#b45309]', icon: '💰' },
 }
 
 export default function PostDetailPage() {
@@ -59,16 +59,18 @@ export default function PostDetailPage() {
   }
 
   if (loading) return (
-    <div style={styles.loadingPage}>
-      <div style={styles.loadingSpinner} className="spin"></div>
-      <p style={styles.loadingText}>Loading plant details...</p>
+    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-[#6b7280]">
+      <div className="text-[40px] inline-block animate-[spin_2s_linear_infinite]">🌿</div>
+      <p className="text-base text-[#6b7280]">Loading plant details...</p>
     </div>
   )
 
   if (!post) return (
-    <div style={styles.loadingPage}>
+    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-[#6b7280]">
       <p>Post not found</p>
-      <Link to="/" style={styles.backLink}>← Back to home</Link>
+      <Link to="/" className="text-[#16a34a] font-semibold no-underline hover:underline">
+        ← Back to home
+      </Link>
     </div>
   )
 
@@ -76,175 +78,187 @@ export default function PostDetailPage() {
   const config = EXCHANGE_CONFIG[post.exchange_type] || EXCHANGE_CONFIG.free
 
   return (
-    <div className="nature-bg" style={styles.page}>
-      <div style={styles.container}>
+    <div className="min-h-screen bg-gradient-to-br from-[#f0fdf4] via-white to-[#f0fdf4] py-8 px-6 pb-15">
+      <div className="max-w-[1100px] mx-auto">
 
         {/* Breadcrumb */}
-        <div className="fade-in" style={styles.breadcrumb}>
-          <Link to="/" style={styles.breadcrumbLink}>Home</Link>
-          <span style={styles.breadcrumbSep}>›</span>
-          <span style={styles.breadcrumbCurrent}>{post.title}</span>
+        <div className="flex items-center gap-2 mb-6 text-[14px] animate-[fadeIn_0.2s_ease_forwards]">
+          <Link to="/" className="text-[#16a34a] font-medium no-underline hover:underline">
+            Home
+          </Link>
+          <span className="text-[#9ca3af]">›</span>
+          <span className="text-[#6b7280] overflow-hidden text-ellipsis whitespace-nowrap max-w-[300px]">
+            {post.title}
+          </span>
         </div>
 
-        <div
-          style={{
-            ...styles.layout,
-            gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-            gap: isMobile ? '16px' : '40px',
-          }}
-        >
-
+        <div className={`
+          grid gap-4 items-start
+          ${isMobile ? 'grid-cols-1' : 'grid-cols-2 gap-10'}
+        `}>
           {/* ── Left: Image ───────────────────── */}
-          <div
-            className="fade-up"
-            style={{
-              ...styles.imageSection,
-              position: isMobile ? 'relative' : 'sticky',
-              top: isMobile ? 'auto' : '88px',
-            }}
-          >
-            <div style={styles.imageCard}>
-              <div
-                style={{
-                  ...styles.imagePlaceholder,
-                  height: isMobile ? '240px' : '380px',
-                }}
-              >
+          <div className={`
+            flex flex-col gap-4
+            ${isMobile ? 'relative' : 'sticky top-[88px]'}
+            animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards]
+          `}>
+            <div className="rounded-2xl overflow-hidden relative shadow-[0_8px_32px_rgba(20,83,45,0.12)]">
+              <div className={`
+                bg-gradient-to-br from-[#dcfce7] via-[#bbf7d0] to-[#f0fdf4]
+                flex items-center justify-center
+                ${isMobile ? 'h-[240px]' : 'h-[380px]'}
+              `}>
                 {post.images && post.images.length > 0 ? (
                   <ImageGallery images={post.images} />
                 ) : (
-                  <span style={styles.plantEmoji} className="float"></span>
+                  <span className="text-[100px] inline-block animate-[float_3s_ease-in-out_infinite]">🌱</span>
                 )}
               </div>
-              <div style={styles.imageOverlay}>
-                <div style={{
-                  ...styles.exchangeBadge,
-                  background: config.bg,
-                  color: config.color,
-                }}>
+              <div className="absolute top-4 left-4 right-4 flex justify-between items-start">
+                <div className={`px-4 py-1.5 rounded-[50px] text-[13px] font-bold backdrop-blur-[8px] ${config.bg} ${config.color}`}>
                   {config.icon} {config.label}
                 </div>
                 {post.price > 0 && (
-                  <div style={styles.priceBadge}>₹{post.price}</div>
+                  <div className="bg-black/75 text-white px-3.5 py-1.5 rounded-[50px] text-[15px] font-bold backdrop-blur-[8px]">
+                    ₹{post.price}
+                  </div>
                 )}
               </div>
             </div>
 
             {/* Quick stats */}
-            <div style={styles.quickStats}>
-              <div style={styles.quickStat}>
-                <span style={styles.quickStatIcon}>👁</span>
+            <div className="bg-white rounded-2xl px-6 py-5 flex items-center justify-between shadow-[0_2px_8px_rgba(20,83,45,0.06)] border border-[rgba(20,83,45,0.06)]">
+              <div className="flex items-center gap-2.5">
+                <span className="text-2xl">👁</span>
                 <div>
-                  <p style={styles.quickStatNum}>{post.views_count}</p>
-                  <p style={styles.quickStatLabel}>Views</p>
+                  <p className="text-[15px] font-bold text-[#111827]">{post.views_count}</p>
+                  <p className="text-[11px] text-[#9ca3af] uppercase font-medium">Views</p>
                 </div>
               </div>
-              <div style={styles.quickStatDivider} />
-              <div style={styles.quickStat}>
-                <span style={styles.quickStatIcon}>📅</span>
+              <div className="w-px h-9 bg-[#f0fdf4]" />
+              <div className="flex items-center gap-2.5">
+                <span className="text-2xl">📅</span>
                 <div>
-                  <p style={styles.quickStatNum}>
+                  <p className="text-[15px] font-bold text-[#111827]">
                     {new Date(post.created_at).toLocaleDateString('en-IN', {
                       day: 'numeric',
                       month: 'short',
                     })}
                   </p>
-                  <p style={styles.quickStatLabel}>Posted</p>
+                  <p className="text-[11px] text-[#9ca3af] uppercase font-medium">Posted</p>
                 </div>
               </div>
-              <div style={styles.quickStatDivider} />
-              <div style={styles.quickStat}>
-                <span style={styles.quickStatIcon}></span>
+              <div className="w-px h-9 bg-[#f0fdf4]" />
+              <div className="flex items-center gap-2.5">
+                <span className="text-2xl">🌿</span>
                 <div>
-                  <p style={styles.quickStatNum}>{post.plant_type}</p>
-                  <p style={styles.quickStatLabel}>Type</p>
+                  <p className="text-[15px] font-bold text-[#111827]">{post.plant_type}</p>
+                  <p className="text-[11px] text-[#9ca3af] uppercase font-medium">Type</p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* ── Right: Details ────────────────── */}
-          <div className="fade-up stagger-1" style={styles.detailsSection}>
+          <div className="flex flex-col gap-5 animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0 [animation-delay:0.1s]">
 
             {/* Header */}
-            <div style={styles.detailsHeader}>
-              <div style={styles.plantTypeTag}>{post.plant_type}</div>
-              <h1 style={styles.postTitle}>{post.title}</h1>
-              <p style={styles.postDescription}>{post.description}</p>
+            <div className="flex flex-col gap-3">
+              <div className="inline-flex items-center gap-1.5 bg-[#f0fdf4] text-[#16a34a] px-3.5 py-1.5 rounded-[50px] text-[13px] font-bold w-fit border border-[#bbf7d0]">
+                {post.plant_type}
+              </div>
+              <h1 className="text-[32px] font-extrabold text-[#111827] leading-[1.2] tracking-[-0.5px]">
+                {post.title}
+              </h1>
+              <p className="text-base text-[#4b5563] leading-[1.8]">
+                {post.description}
+              </p>
             </div>
 
             {/* Location */}
             {(post.city || post.state) && (
-              <div style={styles.locationCard}>
-                <span style={styles.locationIcon}></span>
+              <div className="flex items-center gap-3 bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-[18px] py-3.5">
+                <span className="text-2xl">📍</span>
                 <div>
-                  <p style={styles.locationLabel}>Location</p>
-                  <p style={styles.locationValue}>
+                  <p className="text-[11px] text-[#6b7280] uppercase font-semibold mb-0.5">Location</p>
+                  <p className="text-[15px] font-semibold text-[#111827]">
                     {[post.city, post.state].filter(Boolean).join(', ')}
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Care info if available */}
-            <div style={styles.infoGrid}>
-              <div style={styles.infoCard}>
-                <span style={styles.infoIcon}>🔄</span>
+            {/* Info grid */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex items-center gap-3 bg-white border border-[rgba(20,83,45,0.08)] rounded-xl px-[18px] py-3.5 shadow-[0_1px_4px_rgba(20,83,45,0.04)]">
+                <span className="text-2xl">🔄</span>
                 <div>
-                  <p style={styles.infoLabel}>Exchange</p>
-                  <p style={styles.infoValue}>{post.exchange_type}</p>
+                  <p className="text-[11px] text-[#6b7280] uppercase font-semibold mb-0.5">Exchange</p>
+                  <p className="text-[15px] font-semibold text-[#111827] capitalize">{post.exchange_type}</p>
                 </div>
               </div>
               {post.price > 0 && (
-                <div style={styles.infoCard}>
-                  <span style={styles.infoIcon}>💰</span>
+                <div className="flex items-center gap-3 bg-white border border-[rgba(20,83,45,0.08)] rounded-xl px-[18px] py-3.5 shadow-[0_1px_4px_rgba(20,83,45,0.04)]">
+                  <span className="text-2xl">💰</span>
                   <div>
-                    <p style={styles.infoLabel}>Price</p>
-                    <p style={styles.infoValue}>₹{post.price}</p>
+                    <p className="text-[11px] text-[#6b7280] uppercase font-semibold mb-0.5">Price</p>
+                    <p className="text-[15px] font-semibold text-[#111827]">₹{post.price}</p>
                   </div>
                 </div>
               )}
             </div>
 
             {/* Owner card */}
-            <div style={styles.ownerCard}>
-              <div style={styles.ownerAvatar}>
+            <div className="flex items-center gap-4 bg-white border border-[rgba(20,83,45,0.08)] rounded-2xl p-5 shadow-[0_2px_8px_rgba(20,83,45,0.06)]">
+              <div className="w-[52px] h-[52px] rounded-full bg-gradient-to-br from-[#14532d] to-[#22c55e] text-white text-xl font-extrabold flex items-center justify-center flex-shrink-0 shadow-[0_4px_12px_rgba(20,83,45,0.25)]">
                 {post.owner?.username?.[0]?.toUpperCase()}
               </div>
-              <div style={styles.ownerInfo}>
-                <p style={styles.ownerPostedBy}>Posted by</p>
-                <p style={styles.ownerName}>
+              <div>
+                <p className="text-[11px] text-[#9ca3af] uppercase font-semibold mb-0.5">Posted by</p>
+                <p className="text-[17px] font-bold text-[#111827]">
                   {post.owner?.full_name || post.owner?.username}
                 </p>
-                <p style={styles.ownerUsername}>@{post.owner?.username}</p>
+                <p className="text-[14px] text-[#16a34a] font-medium">@{post.owner?.username}</p>
               </div>
             </div>
 
             {/* Action buttons */}
-            <div style={styles.actions}>
+            <div className="flex flex-col gap-3">
               {isAuthenticated && !isOwner && (
                 <button
                   onClick={handleContact}
                   disabled={contacting}
-                  style={contacting ? styles.contactBtnDisabled : styles.contactBtn}
+                  className={`
+                    flex items-center justify-center gap-2 px-6 py-4 rounded-xl text-[16px] font-bold border-none
+                    transition-all duration-200
+                    ${contacting 
+                      ? 'bg-[#e5e7eb] text-[#9ca3af] cursor-not-allowed' 
+                      : 'bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white cursor-pointer shadow-[0_6px_20px_rgba(22,163,74,0.35)] hover:shadow-[0_8px_28px_rgba(22,163,74,0.45)] hover:scale-[1.02]'
+                    }
+                  `}
                 >
-                  {contacting ? 'Starting chat...' : 'Contact Owner'}
+                  {contacting ? 'Starting chat...' : '💬 Contact Owner'}
                 </button>
               )}
 
               {!isAuthenticated && (
-                <Link to="/login" style={styles.contactBtn}>
+                <Link 
+                  to="/login" 
+                  className="flex items-center justify-center gap-2 px-6 py-4 rounded-xl text-[16px] font-bold no-underline bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white shadow-[0_6px_20px_rgba(22,163,74,0.35)] hover:shadow-[0_8px_28px_rgba(22,163,74,0.45)] hover:scale-[1.02] transition-all duration-200"
+                >
                   🔐 Login to Contact
                 </Link>
               )}
 
               {isOwner && (
-                <div style={styles.ownerActions}>
-                  <div style={styles.ownerBadge}>✅ Your listing</div>
+                <div className="flex flex-col gap-2.5">
+                  <div className="bg-[#f0fdf4] text-[#16a34a] px-5 py-3 rounded-xl text-[15px] font-semibold text-center border border-[#bbf7d0]">
+                    ✅ Your listing
+                  </div>
                   <button
                     onClick={handleDelete}
                     disabled={deleting}
-                    style={styles.deleteBtn}
+                    className="bg-[#fff5f5] text-[#ef4444] px-6 py-3.5 rounded-xl text-[15px] font-semibold cursor-pointer border border-[#fecaca] transition-all duration-200 hover:bg-[#fee2e2] hover:border-[#fca5a5] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {deleting ? 'Deleting...' : '🗑 Delete Post'}
                   </button>
@@ -253,29 +267,35 @@ export default function PostDetailPage() {
             </div>
 
             {/* Safety tip */}
-            <div style={styles.safetyTip}>
-              <span></span>
+            <div className="flex items-start gap-2.5 bg-[#fefce8] border border-[#fde68a] rounded-xl px-4 py-3.5 text-[13px] text-[#92400e] leading-[1.5]">
+              <span className="text-lg flex-shrink-0">🛡️</span>
               <p>Always meet in public places for plant exchanges. Stay safe!</p>
             </div>
           </div>
         </div>
 
         {/* Related posts hint */}
-        <div className="fade-up" style={styles.relatedSection}>
-          <h2 style={styles.relatedTitle}>Browse more plants</h2>
-          <Link to="/" style={styles.relatedBtn}>
+        <div className="flex justify-between items-center mt-12 px-8 py-6 bg-white rounded-2xl shadow-[0_2px_8px_rgba(20,83,45,0.06)] border border-[rgba(20,83,45,0.06)] animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards]">
+          <h2 className="text-[18px] font-bold text-[#111827]">Browse more plants</h2>
+          <Link to="/" className="text-[#16a34a] font-bold text-[15px] no-underline hover:underline">
             View all listings →
           </Link>
         </div>
       </div>
 
       <style>{`
-        .float { animation: float 3s ease-in-out infinite; }
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
         @keyframes float {
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-8px); }
         }
-        .spin { animation: spin 2s linear infinite; }
         @keyframes spin {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }
@@ -283,358 +303,4 @@ export default function PostDetailPage() {
       `}</style>
     </div>
   )
-}
-
-const styles = {
-  page: { minHeight: '100vh', padding: '32px 24px 60px' },
-  container: { maxWidth: '1100px', margin: '0 auto' },
-
-  loadingPage: {
-    minHeight: '60vh',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '16px',
-    color: '#6b7280',
-  },
-  loadingSpinner: { fontSize: '40px' },
-  loadingText: { fontSize: '16px', color: '#6b7280' },
-  backLink: { color: '#16a34a', fontWeight: '600', textDecoration: 'none' },
-
-  breadcrumb: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    marginBottom: '24px',
-    fontSize: '14px',
-  },
-  breadcrumbLink: { color: '#16a34a', fontWeight: '500', textDecoration: 'none' },
-  breadcrumbSep: { color: '#9ca3af' },
-  breadcrumbCurrent: {
-    color: '#6b7280',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    maxWidth: '300px',
-  },
-
-  layout: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '40px',
-    alignItems: 'start',
-  },
-
-  // Image section
-  imageSection: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-    position: 'sticky',
-    top: '88px',
-  },
-  imageCard: {
-    borderRadius: '24px',
-    overflow: 'hidden',
-    position: 'relative',
-    boxShadow: '0 8px 32px rgba(20,83,45,0.12)',
-  },
-  imagePlaceholder: {
-    height: '380px',
-    background: 'linear-gradient(145deg, #dcfce7, #bbf7d0, #f0fdf4)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  plantEmoji: { fontSize: '100px' },
-  imageOverlay: {
-    position: 'absolute',
-    top: '16px',
-    left: '16px',
-    right: '16px',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-  },
-  exchangeBadge: {
-    padding: '7px 16px',
-    borderRadius: '50px',
-    fontSize: '13px',
-    fontWeight: '700',
-    backdropFilter: 'blur(8px)',
-  },
-  priceBadge: {
-    background: 'rgba(0,0,0,0.75)',
-    color: '#ffffff',
-    padding: '7px 14px',
-    borderRadius: '50px',
-    fontSize: '15px',
-    fontWeight: '700',
-    backdropFilter: 'blur(8px)',
-  },
-  quickStats: {
-    background: '#ffffff',
-    borderRadius: '16px',
-    padding: '20px 24px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    boxShadow: '0 2px 8px rgba(20,83,45,0.06)',
-    border: '1px solid rgba(20,83,45,0.06)',
-  },
-  quickStat: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-  },
-  quickStatIcon: { fontSize: '24px' },
-  quickStatNum: {
-    fontSize: '15px',
-    fontWeight: '700',
-    color: '#111827',
-  },
-  quickStatLabel: {
-    fontSize: '11px',
-    color: '#9ca3af',
-    textTransform: 'uppercase',
-    fontWeight: '500',
-  },
-  quickStatDivider: {
-    width: '1px',
-    height: '36px',
-    background: '#f0fdf4',
-  },
-
-  // Details section
-  detailsSection: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px',
-  },
-  detailsHeader: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
-  },
-  plantTypeTag: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '6px',
-    background: '#f0fdf4',
-    color: '#16a34a',
-    padding: '5px 14px',
-    borderRadius: '50px',
-    fontSize: '13px',
-    fontWeight: '700',
-    width: 'fit-content',
-    border: '1px solid #bbf7d0',
-  },
-  postTitle: {
-    fontSize: '32px',
-    fontWeight: '800',
-    color: '#111827',
-    lineHeight: '1.2',
-    letterSpacing: '-0.5px',
-  },
-  postDescription: {
-    fontSize: '16px',
-    color: '#4b5563',
-    lineHeight: '1.8',
-  },
-
-  locationCard: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    background: '#f0fdf4',
-    border: '1px solid #bbf7d0',
-    borderRadius: '12px',
-    padding: '14px 18px',
-  },
-  locationIcon: { fontSize: '24px' },
-  locationLabel: {
-    fontSize: '11px',
-    color: '#6b7280',
-    textTransform: 'uppercase',
-    fontWeight: '600',
-    marginBottom: '2px',
-  },
-  locationValue: {
-    fontSize: '15px',
-    fontWeight: '600',
-    color: '#111827',
-  },
-
-  infoGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(2, 1fr)',
-    gap: '12px',
-  },
-  infoCard: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    background: '#ffffff',
-    border: '1px solid rgba(20,83,45,0.08)',
-    borderRadius: '12px',
-    padding: '14px 18px',
-    boxShadow: '0 1px 4px rgba(20,83,45,0.04)',
-  },
-  infoIcon: { fontSize: '24px' },
-  infoLabel: {
-    fontSize: '11px',
-    color: '#6b7280',
-    textTransform: 'uppercase',
-    fontWeight: '600',
-    marginBottom: '2px',
-  },
-  infoValue: {
-    fontSize: '15px',
-    fontWeight: '600',
-    color: '#111827',
-    textTransform: 'capitalize',
-  },
-
-  ownerCard: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '16px',
-    background: '#ffffff',
-    border: '1px solid rgba(20,83,45,0.08)',
-    borderRadius: '16px',
-    padding: '20px',
-    boxShadow: '0 2px 8px rgba(20,83,45,0.06)',
-  },
-  ownerAvatar: {
-    width: '52px',
-    height: '52px',
-    borderRadius: '50%',
-    background: 'linear-gradient(135deg, #14532d, #22c55e)',
-    color: '#ffffff',
-    fontSize: '20px',
-    fontWeight: '800',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    boxShadow: '0 4px 12px rgba(20,83,45,0.25)',
-  },
-  ownerInfo: {},
-  ownerPostedBy: {
-    fontSize: '11px',
-    color: '#9ca3af',
-    textTransform: 'uppercase',
-    fontWeight: '600',
-    marginBottom: '2px',
-  },
-  ownerName: {
-    fontSize: '17px',
-    fontWeight: '700',
-    color: '#111827',
-  },
-  ownerUsername: {
-    fontSize: '14px',
-    color: '#16a34a',
-    fontWeight: '500',
-  },
-
-  actions: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
-  },
-  contactBtn: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '8px',
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '16px 24px',
-    borderRadius: '14px',
-    fontSize: '16px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    border: 'none',
-    textDecoration: 'none',
-    boxShadow: '0 6px 20px rgba(22,163,74,0.35)',
-    transition: 'all 0.2s',
-  },
-  contactBtnDisabled: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: '#e5e7eb',
-    color: '#9ca3af',
-    padding: '16px 24px',
-    borderRadius: '14px',
-    fontSize: '16px',
-    fontWeight: '700',
-    cursor: 'not-allowed',
-    border: 'none',
-  },
-  ownerActions: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '10px',
-  },
-  ownerBadge: {
-    background: '#f0fdf4',
-    color: '#16a34a',
-    padding: '12px 20px',
-    borderRadius: '12px',
-    fontSize: '15px',
-    fontWeight: '600',
-    textAlign: 'center',
-    border: '1px solid #bbf7d0',
-  },
-  deleteBtn: {
-    background: '#fff5f5',
-    color: '#ef4444',
-    padding: '14px 24px',
-    borderRadius: '12px',
-    fontSize: '15px',
-    fontWeight: '600',
-    cursor: 'pointer',
-    border: '1px solid #fecaca',
-    transition: 'all 0.2s',
-  },
-
-  safetyTip: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: '10px',
-    background: '#fefce8',
-    border: '1px solid #fde68a',
-    borderRadius: '12px',
-    padding: '14px 16px',
-    fontSize: '13px',
-    color: '#92400e',
-    lineHeight: '1.5',
-  },
-
-  // Related
-  relatedSection: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: '48px',
-    padding: '24px 32px',
-    background: '#ffffff',
-    borderRadius: '16px',
-    boxShadow: '0 2px 8px rgba(20,83,45,0.06)',
-    border: '1px solid rgba(20,83,45,0.06)',
-  },
-  relatedTitle: {
-    fontSize: '18px',
-    fontWeight: '700',
-    color: '#111827',
-  },
-  relatedBtn: {
-    color: '#16a34a',
-    fontWeight: '700',
-    fontSize: '15px',
-    textDecoration: 'none',
-  },
 }

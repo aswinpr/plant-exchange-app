@@ -48,7 +48,6 @@ export default function ProfilePage() {
     const file = e.target.files[0]
     if (!file) return
 
-    // compress large images before upload
     const compressedFile = await compressImage(file, 1200, 0.8)
 
     try {
@@ -65,7 +64,6 @@ export default function ProfilePage() {
     }
   }
 
-  // compress image using canvas
   const compressImage = (file, maxWidth = 1200, quality = 0.8) => {
     return new Promise((resolve) => {
       const canvas = document.createElement('canvas')
@@ -95,91 +93,89 @@ export default function ProfilePage() {
   const allPosts = posts
 
   return (
-    <div
-      className="nature-bg"
-      style={{
-        ...styles.page,
-        padding: isMobile ? '20px 16px 40px' : '32px 24px 60px',
-      }}
-    >
-      <div style={styles.container}>
+    <div className={`
+      min-h-screen bg-gradient-to-br from-[#f0fdf4] via-white to-[#f0fdf4]
+      ${isMobile ? 'py-5 px-4 pb-10' : 'py-8 px-6 pb-15'}
+    `}>
+      <div className="max-w-[1100px] mx-auto flex flex-col gap-6">
 
         {/* Profile hero */}
-        <div className="fade-up" style={styles.profileHero}>
-          <div style={styles.profileBg} />
-          <div
-            style={{
-              ...styles.profileContent,
-              padding: isMobile ? '0 0 24px' : '0 32px 32px',
-            }}
-          >
-            <div style={styles.avatarSection}>
-              <label style={{ cursor: 'pointer' }}>
-                <div style={styles.avatar}>
+        <div className="bg-white rounded-2xl overflow-hidden shadow-[0_4px_24px_rgba(20,83,45,0.08)] border border-[rgba(20,83,45,0.06)] relative animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards]">
+          <div className="h-[120px] bg-gradient-to-br from-[#14532d] via-[#15803d] to-[#22c55e]" />
+          <div className={`${isMobile ? 'px-0 pb-6' : 'px-8 pb-8'} flex flex-col gap-4`}>
+            <div className="relative w-fit -mt-12">
+              <label className="cursor-pointer">
+                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#14532d] to-[#22c55e] text-white text-[36px] font-extrabold flex items-center justify-center border-4 border-white shadow-[0_4px_16px_rgba(20,83,45,0.2)] overflow-hidden">
                   {user?.profile_image ? (
                     <img
                       src={user.profile_image}
                       alt="Profile"
-                      style={styles.avatarImg}
+                      className="w-full h-full object-cover rounded-full"
                     />
                   ) : (
                     user?.username?.[0]?.toUpperCase()
                   )}
                 </div>
-                <div style={styles.verifiedBadge}></div>
+                <div className="absolute bottom-1 right-1 text-xl bg-white rounded-full w-7 h-7 flex items-center justify-center shadow-[0_2px_6px_rgba(0,0,0,0.1)]">
+                  📷
+                </div>
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleAvatarUpload}
-                  style={{ display: 'none' }}
+                  className="hidden"
                 />
               </label>
             </div>
 
-            <div style={styles.profileInfo}>
-              <h1 style={styles.profileName}>
+            <div className="flex flex-col gap-1.5">
+              <h1 className="text-2xl font-extrabold text-[#111827]">
                 {user?.full_name || user?.username}
               </h1>
-              <p style={styles.profileUsername}>@{user?.username}</p>
+              <p className="text-[15px] text-[#16a34a] font-semibold">@{user?.username}</p>
               {user?.bio && (
-                <p style={styles.profileBio}>{user.bio}</p>
+                <p className="text-[15px] text-[#4b5563] leading-[1.6] max-w-[500px]">{user.bio}</p>
               )}
-              <div style={styles.profileMeta}>
-                <span style={styles.metaItem}>📧 {user?.email}</span>
+              <div className="flex gap-4 flex-wrap">
+                <span className="text-[13px] text-[#9ca3af]">📧 {user?.email}</span>
                 {user?.location && (
-                  <span style={styles.metaItem}>📍 {user.location}</span>
+                  <span className="text-[13px] text-[#9ca3af]">📍 {user.location}</span>
                 )}
               </div>
             </div>
 
-            <div
-              style={{
-                ...styles.profileStats,
-                width: isMobile ? '100%' : 'fit-content',
-                justifyContent: isMobile ? 'space-around' : 'flex-start',
-              }}
-            >
-              <div style={styles.stat}>
-                <span style={styles.statNum}>{allPosts.length}</span>
-                <span style={styles.statLabel}>Total posts</span>
+            <div className={`
+              flex gap-6 bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-6 py-4 items-center
+              ${isMobile ? 'w-full justify-around' : 'w-fit justify-start'}
+            `}>
+              <div className="flex flex-col items-center gap-0.5">
+                <span className="text-[22px] font-extrabold text-[#111827]">{allPosts.length}</span>
+                <span className="text-xs text-[#6b7280] font-medium">Total posts</span>
               </div>
-              <div style={styles.statDivider} />
-              <div style={styles.stat}>
-                <span style={styles.statNum}>{availablePosts.length}</span>
-                <span style={styles.statLabel}>Available</span>
+              <div className="w-px h-8 bg-[#bbf7d0]" />
+              <div className="flex flex-col items-center gap-0.5">
+                <span className="text-[22px] font-extrabold text-[#111827]">{availablePosts.length}</span>
+                <span className="text-xs text-[#6b7280] font-medium">Available</span>
               </div>
-              <div style={styles.statDivider} />
-              <div style={styles.stat}>
-                <span style={styles.statNum}>
+              <div className="w-px h-8 bg-[#bbf7d0]" />
+              <div className="flex flex-col items-center gap-0.5">
+                <span className="text-[22px] font-extrabold text-[#111827]">
                   {posts.reduce((sum, p) => sum + (p.views_count || 0), 0)}
                 </span>
-                <span style={styles.statLabel}>Total views</span>
+                <span className="text-xs text-[#6b7280] font-medium">Total views</span>
               </div>
             </div>
 
             <button
               onClick={() => setEditing(!editing)}
-              style={editing ? styles.cancelEditBtn : styles.editBtn}
+              className={`
+                px-5 py-2.5 rounded-[50px] text-[14px] font-bold border-none w-fit
+                transition-all duration-200
+                ${editing 
+                  ? 'bg-[#f3f4f6] text-[#374151]' 
+                  : 'bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white shadow-[0_4px_12px_rgba(22,163,74,0.3)] hover:shadow-[0_6px_20px_rgba(22,163,74,0.4)] hover:scale-[1.02]'
+                }
+              `}
             >
               {editing ? 'Cancel' : 'Edit Profile'}
             </button>
@@ -188,48 +184,50 @@ export default function ProfilePage() {
 
         {/* Edit form */}
         {editing && (
-          <div className="scale-in" style={styles.editCard}>
-            <h2 style={styles.editTitle}>Edit Profile</h2>
-            <form onSubmit={handleUpdate} style={styles.editForm}>
-              <div
-                style={{
-                  ...styles.editGrid,
-                  gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-                }}
-              >
-                <div style={styles.field}>
-                  <label style={styles.label}>Full Name</label>
+          <div className="bg-white rounded-[20px] p-8 shadow-[0_4px_24px_rgba(20,83,45,0.08)] border border-[rgba(20,83,45,0.06)] animate-[scaleIn_0.3s_cubic-bezier(0.16,1,0.3,1)_forwards]">
+            <h2 className="text-xl font-bold text-[#111827] mb-5">Edit Profile</h2>
+            <form onSubmit={handleUpdate} className="flex flex-col gap-4">
+              <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-2'} gap-4`}>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[13px] font-semibold text-[#374151]">Full Name</label>
                   <input
                     value={form.full_name}
                     onChange={e => setForm({...form, full_name: e.target.value})}
-                    style={styles.input}
+                    className="px-3.5 py-3 border-[1.5px] border-[#e5e7eb] rounded-[10px] text-[15px] bg-[#f9fafb] text-[#111827] focus:outline-none focus:border-[#16a34a] focus:shadow-[0_0_0_3px_rgba(22,163,74,0.1)] transition-all duration-200"
                     placeholder="Your full name"
                   />
                 </div>
-                <div style={styles.field}>
-                  <label style={styles.label}>Location</label>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[13px] font-semibold text-[#374151]">Location</label>
                   <input
                     value={form.location}
                     onChange={e => setForm({...form, location: e.target.value})}
-                    style={styles.input}
+                    className="px-3.5 py-3 border-[1.5px] border-[#e5e7eb] rounded-[10px] text-[15px] bg-[#f9fafb] text-[#111827] focus:outline-none focus:border-[#16a34a] focus:shadow-[0_0_0_3px_rgba(22,163,74,0.1)] transition-all duration-200"
                     placeholder="Kozhikode, Kerala"
                   />
                 </div>
               </div>
-              <div style={styles.field}>
-                <label style={styles.label}>Bio</label>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[13px] font-semibold text-[#374151]">Bio</label>
                 <textarea
                   value={form.bio}
                   onChange={e => setForm({...form, bio: e.target.value})}
                   rows={3}
-                  style={styles.textarea}
+                  className="px-3.5 py-3 border-[1.5px] border-[#e5e7eb] rounded-[10px] text-[15px] bg-[#f9fafb] text-[#111827] resize-vertical font-inherit leading-[1.6] focus:outline-none focus:border-[#16a34a] focus:shadow-[0_0_0_3px_rgba(22,163,74,0.1)] transition-all duration-200"
                   placeholder="Tell the community about yourself and your plants..."
                 />
               </div>
               <button
                 type="submit"
                 disabled={saving}
-                style={saving ? styles.saveBtnDisabled : styles.saveBtn}
+                className={`
+                  py-3.5 rounded-xl text-[15px] font-bold border-none
+                  transition-all duration-200
+                  ${saving 
+                    ? 'bg-[#e5e7eb] text-[#9ca3af] cursor-not-allowed' 
+                    : 'bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white cursor-pointer shadow-[0_4px_12px_rgba(22,163,74,0.3)] hover:shadow-[0_6px_20px_rgba(22,163,74,0.4)] hover:scale-[1.02]'
+                  }
+                `}
               >
                 {saving ? '⏳ Saving...' : '💾 Save Changes'}
               </button>
@@ -238,13 +236,10 @@ export default function ProfilePage() {
         )}
 
         {/* Tabs */}
-        <div
-          style={{
-            ...styles.tabs,
-            flexDirection: isMobile ? 'column' : 'row',
-            alignItems: isMobile ? 'stretch' : 'center',
-          }}
-        >
+        <div className={`
+          flex gap-2 items-center flex-wrap
+          ${isMobile ? 'flex-col items-stretch' : 'flex-row'}
+        `}>
           {[
             { id: 'posts', label: `All Posts (${allPosts.length})` },
             { id: 'available', label: `Available (${availablePosts.length})` },
@@ -252,25 +247,24 @@ export default function ProfilePage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              style={{
-                ...styles.tab,
-                background: activeTab === tab.id ? '#16a34a' : '#ffffff',
-                color: activeTab === tab.id ? '#ffffff' : '#374151',
-                boxShadow: activeTab === tab.id
-                  ? '0 4px 12px rgba(22,163,74,0.3)'
-                  : '0 1px 4px rgba(0,0,0,0.06)',
-              }}
+              className={`
+                px-5 py-2.5 rounded-[50px] text-[14px] font-semibold border-none
+                transition-all duration-200 cursor-pointer
+                ${activeTab === tab.id 
+                  ? 'bg-[#16a34a] text-white shadow-[0_4px_12px_rgba(22,163,74,0.3)]' 
+                  : 'bg-white text-[#374151] shadow-[0_1px_4px_rgba(0,0,0,0.06)]'
+                }
+              `}
             >
               {tab.label}
             </button>
           ))}
           <Link
             to="/create-post"
-            style={{
-              ...styles.addPostBtn,
-              marginLeft: isMobile ? '0' : 'auto',
-              textAlign: 'center',
-            }}
+            className={`
+              bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white px-5 py-2.5 rounded-[50px] text-[14px] font-bold no-underline shadow-[0_4px_12px_rgba(22,163,74,0.25)] hover:shadow-[0_6px_20px_rgba(22,163,74,0.35)] hover:scale-[1.02] transition-all duration-200 text-center
+              ${isMobile ? 'ml-0' : 'ml-auto'}
+            `}
           >
             + Add Plant
           </Link>
@@ -278,38 +272,29 @@ export default function ProfilePage() {
 
         {/* Posts grid */}
         {loading ? (
-          <div style={styles.skeletonGrid}>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6">
             {[1,2,3].map(i => (
-              <div key={i} className="skeleton" style={styles.skeleton} />
+              <div key={i} className="h-[300px] rounded-2xl bg-gradient-to-r from-[#e5e7eb] via-[#f3f4f6] to-[#e5e7eb] bg-[length:200%_auto] animate-[shimmer_1.5s_linear_infinite]" />
             ))}
           </div>
         ) : (
           <>
             {(activeTab === 'posts' ? allPosts : availablePosts).length === 0 ? (
-              <div style={styles.empty}>
-                <span style={styles.emptyIcon} className="float"></span>
-                <h3 style={styles.emptyTitle}>No plants listed yet</h3>
-                <p style={styles.emptyText}>
-                  Share your first plant with the community!
-                </p>
-                <Link to="/create-post" style={styles.emptyBtn}>
+              <div className="text-center py-20 px-6 flex flex-col items-center gap-3">
+                <span className="text-[56px] inline-block animate-[float_3s_ease-in-out_infinite]">🌱</span>
+                <h3 className="text-[22px] font-bold text-[#111827]">No plants listed yet</h3>
+                <p className="text-base text-[#6b7280]">Share your first plant with the community!</p>
+                <Link to="/create-post" className="bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white px-6 py-3 rounded-[50px] text-[15px] font-bold no-underline mt-2 shadow-[0_4px_12px_rgba(22,163,74,0.3)] hover:shadow-[0_6px_20px_rgba(22,163,74,0.4)] hover:scale-[1.02] transition-all duration-200">
                   + List Your First Plant
                 </Link>
               </div>
             ) : (
-              <div
-                style={{
-                  ...styles.grid,
-                  gridTemplateColumns: isMobile
-                    ? '1fr'
-                    : 'repeat(auto-fill, minmax(300px, 1fr))',
-                }}
-              >
+              <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))]'} gap-6`}>
                 {(activeTab === 'posts' ? allPosts : availablePosts).map((post, i) => (
                   <div
                     key={post.id}
-                    className="fade-up card-hover"
-                    style={{ animationDelay: `${i * 0.05}s`, opacity: 0 }}
+                    className="animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0 transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(20,83,45,0.1)]"
+                    style={{ animationDelay: `${i * 0.05}s` }}
                   >
                     <PostCard post={post} />
                   </div>
@@ -321,238 +306,23 @@ export default function ProfilePage() {
       </div>
 
       <style>{`
-        .fade-up { animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
-        .scale-in { animation: scaleIn 0.3s cubic-bezier(0.16,1,0.3,1) forwards; }
-        .card-hover { transition: transform 0.3s, box-shadow 0.3s; }
-        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(20,83,45,0.1); }
-        .float { animation: float 3s ease-in-out infinite; }
-        .skeleton { background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% auto; animation: shimmer 1.5s linear infinite; border-radius: 16px; }
-        @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes scaleIn { from{opacity:0;transform:scale(0.97)} to{opacity:1;transform:scale(1)} }
-        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-        @keyframes shimmer { 0%{background-position:-200% center} 100%{background-position:200% center} }
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scaleIn {
+          from { opacity: 0; transform: scale(0.97); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-8px); }
+        }
+        @keyframes shimmer {
+          0% { background-position: -200% center; }
+          100% { background-position: 200% center; }
+        }
       `}</style>
     </div>
   )
-}
-
-const styles = {
-  page: { minHeight: '100vh', padding: '32px 24px 60px' },
-  container: { maxWidth: '1100px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' },
-
-  profileHero: {
-    background: '#ffffff',
-    borderRadius: '24px',
-    overflow: 'hidden',
-    boxShadow: '0 4px 24px rgba(20,83,45,0.08)',
-    border: '1px solid rgba(20,83,45,0.06)',
-    position: 'relative',
-  },
-  profileBg: {
-    height: '120px',
-    background: 'linear-gradient(135deg, #14532d, #15803d, #22c55e)',
-  },
-  profileContent: {
-    padding: '0 32px 32px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-  },
-  avatarSection: {
-    position: 'relative',
-    width: 'fit-content',
-    marginTop: '-48px',
-  },
-  avatar: {
-    width: '96px',
-    height: '96px',
-    borderRadius: '50%',
-    background: 'linear-gradient(135deg, #14532d, #22c55e)',
-    color: '#ffffff',
-    fontSize: '36px',
-    fontWeight: '800',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    border: '4px solid #ffffff',
-    boxShadow: '0 4px 16px rgba(20,83,45,0.2)',
-  },
-  verifiedBadge: {
-    position: 'absolute',
-    bottom: '4px',
-    right: '4px',
-    fontSize: '20px',
-    background: '#ffffff',
-    borderRadius: '50%',
-    width: '28px',
-    height: '28px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
-  },
-  profileInfo: { display: 'flex', flexDirection: 'column', gap: '6px' },
-  profileName: { fontSize: '24px', fontWeight: '800', color: '#111827' },
-  profileUsername: { fontSize: '15px', color: '#16a34a', fontWeight: '600' },
-  profileBio: { fontSize: '15px', color: '#4b5563', lineHeight: '1.6', maxWidth: '500px' },
-  profileMeta: { display: 'flex', gap: '16px', flexWrap: 'wrap' },
-  metaItem: { fontSize: '13px', color: '#9ca3af' },
-  profileStats: {
-    display: 'flex',
-    gap: '24px',
-    background: '#f0fdf4',
-    border: '1px solid #bbf7d0',
-    borderRadius: '14px',
-    padding: '16px 24px',
-    width: 'fit-content',
-    alignItems: 'center',
-  },
-  stat: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' },
-  statNum: { fontSize: '22px', fontWeight: '800', color: '#111827' },
-  statLabel: { fontSize: '12px', color: '#6b7280', fontWeight: '500' },
-  statDivider: { width: '1px', height: '32px', background: '#bbf7d0' },
-  editBtn: {
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '10px 20px',
-    borderRadius: '50px',
-    fontSize: '14px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    border: 'none',
-    width: 'fit-content',
-    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
-  },
-  cancelEditBtn: {
-    background: '#f3f4f6',
-    color: '#374151',
-    padding: '10px 20px',
-    borderRadius: '50px',
-    fontSize: '14px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    border: 'none',
-    width: 'fit-content',
-  },
-
-  editCard: {
-    background: '#ffffff',
-    borderRadius: '20px',
-    padding: '32px',
-    boxShadow: '0 4px 24px rgba(20,83,45,0.08)',
-    border: '1px solid rgba(20,83,45,0.06)',
-  },
-  editTitle: { fontSize: '20px', fontWeight: '700', color: '#111827', marginBottom: '20px' },
-  editForm: { display: 'flex', flexDirection: 'column', gap: '16px' },
-  editGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' },
-  field: { display: 'flex', flexDirection: 'column', gap: '6px' },
-  label: { fontSize: '13px', fontWeight: '600', color: '#374151' },
-  input: {
-    padding: '12px 14px',
-    border: '1.5px solid #e5e7eb',
-    borderRadius: '10px',
-    fontSize: '15px',
-    background: '#f9fafb',
-    color: '#111827',
-    transition: 'border-color 0.2s',
-  },
-  textarea: {
-    padding: '12px 14px',
-    border: '1.5px solid #e5e7eb',
-    borderRadius: '10px',
-    fontSize: '15px',
-    background: '#f9fafb',
-    color: '#111827',
-    resize: 'vertical',
-    fontFamily: 'inherit',
-    lineHeight: '1.6',
-  },
-  saveBtn: {
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '13px',
-    borderRadius: '12px',
-    fontSize: '15px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    border: 'none',
-    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
-  },
-  saveBtnDisabled: {
-    background: '#e5e7eb',
-    color: '#9ca3af',
-    padding: '13px',
-    borderRadius: '12px',
-    fontSize: '15px',
-    fontWeight: '700',
-    cursor: 'not-allowed',
-    border: 'none',
-  },
-
-  tabs: {
-    display: 'flex',
-    gap: '8px',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-  },
-  tab: {
-    padding: '9px 20px',
-    borderRadius: '50px',
-    fontSize: '14px',
-    fontWeight: '600',
-    cursor: 'pointer',
-    border: 'none',
-    transition: 'all 0.2s',
-  },
-  addPostBtn: {
-    marginLeft: 'auto',
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '9px 20px',
-    borderRadius: '50px',
-    fontSize: '14px',
-    fontWeight: '700',
-    textDecoration: 'none',
-    boxShadow: '0 4px 12px rgba(22,163,74,0.25)',
-  },
-
-  skeletonGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-    gap: '24px',
-  },
-  skeleton: { height: '300px' },
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-    gap: '24px',
-  },
-  empty: {
-    textAlign: 'center',
-    padding: '80px 24px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '12px',
-  },
-  emptyIcon: { fontSize: '56px' },
-  emptyTitle: { fontSize: '22px', fontWeight: '700', color: '#111827' },
-  emptyText: { fontSize: '16px', color: '#6b7280' },
-  emptyBtn: {
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '12px 24px',
-    borderRadius: '50px',
-    fontSize: '15px',
-    fontWeight: '700',
-    textDecoration: 'none',
-    marginTop: '8px',
-    boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
-  },
-  avatarImg: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-    borderRadius: '50%',
-  },
 }

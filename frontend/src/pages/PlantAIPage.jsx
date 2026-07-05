@@ -71,47 +71,40 @@ export default function PlantAIPage() {
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
-  const confidenceColor = (label) => ({
-    'Very High': '#15803d',
-    'High': '#16a34a',
-    'Medium': '#d97706',
-    'Low': '#ef4444',
-  }[label] || '#6b7280')
+  const confidenceColor = (label) => {
+    const colors = {
+      'Very High': 'text-[#15803d] bg-[#15803d]/10',
+      'High': 'text-[#16a34a] bg-[#16a34a]/10',
+      'Medium': 'text-[#d97706] bg-[#d97706]/10',
+      'Low': 'text-[#ef4444] bg-[#ef4444]/10',
+    }
+    return colors[label] || 'text-[#6b7280] bg-[#6b7280]/10'
+  }
 
   return (
-    <div
-      className="nature-bg"
-      style={{
-        ...styles.page,
-        padding: isMobile ? '20px 16px 40px' : '40px 24px 60px',
-      }}
-    >
-      <div style={styles.container}>
+    <div className={`
+      min-h-screen bg-gradient-to-br from-[#f0fdf4] via-white to-[#f0fdf4]
+      ${isMobile ? 'py-5 px-4 pb-10' : 'py-10 px-6 pb-15'}
+    `}>
+      <div className="max-w-[1100px] mx-auto">
 
         {/* Header */}
-        <div className="fade-up" style={styles.header}>
-          <div style={styles.headerIcon}>🤖</div>
-          <h1
-            style={{
-              ...styles.title,
-              fontSize: isMobile ? '32px' : '36px',
-            }}
-          >
+        <div className="text-center mb-8 animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards]">
+          <div className="text-[56px] mb-3">🤖</div>
+          <h1 className={`${isMobile ? 'text-[32px]' : 'text-[36px]'} font-extrabold text-[#111827] mb-2`}>
             Plant AI
           </h1>
-          <p style={styles.subtitle}>
+          <p className="text-[17px] text-[#6b7280]">
             Upload a photo to identify your plant or check its health
           </p>
         </div>
 
         {/* Tabs */}
-        <div
-          className="fade-up stagger-1"
-          style={{
-            ...styles.tabs,
-            gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-          }}
-        >
+        <div className={`
+          grid gap-3 mb-8 max-w-[600px] mx-auto
+          ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}
+          animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0 [animation-delay:0.1s]
+        `}>
           {[
             { id: 'identify', label: '🌿 Identify Plant', desc: 'What plant is this?' },
             { id: 'disease', label: '🔬 Health Check', desc: 'Is my plant healthy?' },
@@ -119,86 +112,74 @@ export default function PlantAIPage() {
             <button
               key={tab.id}
               onClick={() => { setActiveTab(tab.id); handleReset() }}
-              style={{
-                ...styles.tab,
-                background: activeTab === tab.id
-                  ? 'linear-gradient(135deg, #16a34a, #22c55e)'
-                  : '#ffffff',
-                color: activeTab === tab.id ? '#ffffff' : '#374151',
-                boxShadow: activeTab === tab.id
-                  ? '0 4px 16px rgba(22,163,74,0.3)'
-                  : '0 2px 8px rgba(0,0,0,0.06)',
-              }}
+              className={`
+                px-5 py-4 rounded-xl border-none cursor-pointer
+                flex flex-col items-center gap-1
+                transition-all duration-200
+                ${activeTab === tab.id 
+                  ? 'bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white shadow-[0_4px_16px_rgba(22,163,74,0.3)]' 
+                  : 'bg-white text-[#374151] shadow-[0_2px_8px_rgba(0,0,0,0.06)]'
+                }
+              `}
             >
-              <span style={styles.tabLabel}>{tab.label}</span>
-              <span style={{
-                ...styles.tabDesc,
-                color: activeTab === tab.id
-                  ? 'rgba(255,255,255,0.8)'
-                  : '#9ca3af'
-              }}>{tab.desc}</span>
+              <span className="text-[15px] font-bold">{tab.label}</span>
+              <span className={`text-xs ${activeTab === tab.id ? 'text-white/80' : 'text-[#9ca3af]'}`}>
+                {tab.desc}
+              </span>
             </button>
           ))}
         </div>
 
-        <div
-          style={{
-            ...styles.layout,
-            gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-          }}
-        >
-
+        <div className={`
+          grid gap-6 items-start
+          ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}
+        `}>
           {/* Upload section */}
-          <div
-            className="fade-up stagger-2"
-            style={{
-              ...styles.uploadSection,
-              position: isMobile ? 'relative' : 'sticky',
-              top: isMobile ? 'auto' : '88px',
-            }}
-          >
+          <div className={`
+            flex flex-col gap-4
+            ${isMobile ? 'relative' : 'sticky top-[88px]'}
+            animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0 [animation-delay:0.2s]
+          `}>
             <div
-              style={{
-                ...styles.dropZone,
-                borderColor: dragging ? '#16a34a' : preview ? '#bbf7d0' : '#e5e7eb',
-                background: dragging ? '#f0fdf4' : '#ffffff',
-              }}
+              className={`
+                border-2 border-dashed rounded-[20px] min-h-[300px]
+                flex items-center justify-center cursor-pointer overflow-hidden
+                transition-all duration-200 bg-white
+                ${dragging ? 'border-[#16a34a] bg-[#f0fdf4]' : ''}
+                ${preview ? 'border-[#bbf7d0]' : 'border-[#e5e7eb]'}
+              `}
               onDrop={handleDrop}
               onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
               onDragLeave={() => setDragging(false)}
               onClick={() => !preview && fileInputRef.current?.click()}
             >
               {preview ? (
-                <div
-                  style={{
-                    ...styles.previewWrapper,
-                    height: isMobile ? '240px' : '300px',
-                  }}
-                >
-                  <img src={preview} alt="Plant" style={styles.previewImg} />
-                  <div style={styles.previewOverlay}>
+                <div className={`w-full ${isMobile ? 'h-[240px]' : 'h-[300px]'} relative group`}>
+                  <img src={preview} alt="Plant" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                     <button
                       onClick={(e) => { e.stopPropagation(); handleReset() }}
-                      style={styles.changeBtn}
+                      className="bg-white/90 text-[#111827] px-5 py-2.5 rounded-[50px] text-[14px] font-bold border-none cursor-pointer"
                     >
                       📸 Change Photo
                     </button>
                   </div>
                 </div>
               ) : (
-                <div style={styles.dropContent}>
-                  <div style={styles.dropIcon} className="float">
+                <div className="flex flex-col items-center gap-2.5 p-10 text-center">
+                  <div className="text-[56px] mb-2 inline-block animate-[float_3s_ease-in-out_infinite]">
                     {activeTab === 'identify' ? '🌿' : '🔬'}
                   </div>
-                  <p style={styles.dropTitle}>
+                  <p className="text-[17px] font-bold text-[#111827]">
                     {dragging ? 'Drop it here!' : 'Drop your plant photo here'}
                   </p>
-                  <p style={styles.dropSubtitle}>or click to browse</p>
-                  <div style={styles.dropFormats}>
-                    <span style={styles.formatChip}>JPG</span>
-                    <span style={styles.formatChip}>PNG</span>
-                    <span style={styles.formatChip}>WEBP</span>
-                    <span style={styles.formatChip}>Max 10MB</span>
+                  <p className="text-[14px] text-[#6b7280]">or click to browse</p>
+                  <div className="flex gap-2 flex-wrap justify-center">
+                    {['JPG', 'PNG', 'WEBP', 'Max 10MB'].map(format => (
+                      <span key={format} className="bg-[#f0fdf4] text-[#16a34a] px-2.5 py-0.5 rounded-[50px] text-xs font-semibold border border-[#bbf7d0]">
+                        {format}
+                      </span>
+                    ))}
                   </div>
                 </div>
               )}
@@ -209,17 +190,17 @@ export default function PlantAIPage() {
               type="file"
               accept="image/*"
               onChange={e => handleFile(e.target.files[0])}
-              style={{ display: 'none' }}
+              className="hidden"
             />
 
             {/* Tips */}
-            <div style={styles.tipsCard}>
-              <p style={styles.tipsTitle}>📸 Tips for best results</p>
-              <div style={styles.tipsList}>
+            <div className="bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-5 py-4">
+              <p className="text-[14px] font-bold text-[#15803d] mb-2.5">📸 Tips for best results</p>
+              <div className="flex flex-col gap-1.5">
                 {['Good natural lighting', 'Focus on leaves or flowers',
                   'Avoid blurry photos', 'Include distinctive features'].map(tip => (
-                  <div key={tip} style={styles.tip}>
-                    <span style={styles.tipDot}>✓</span>
+                  <div key={tip} className="flex items-center gap-2 text-[13px] text-[#374151]">
+                    <span className="text-[#16a34a] font-bold flex-shrink-0">✓</span>
                     <span>{tip}</span>
                   </div>
                 ))}
@@ -229,11 +210,18 @@ export default function PlantAIPage() {
             <button
               onClick={handleAnalyze}
               disabled={!image || loading}
-              style={!image || loading ? styles.analyzeBtnDisabled : styles.analyzeBtn}
+              className={`
+                py-4 rounded-xl text-[16px] font-bold border-none
+                transition-all duration-200
+                ${!image || loading 
+                  ? 'bg-[#e5e7eb] text-[#9ca3af] cursor-not-allowed' 
+                  : 'bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white cursor-pointer shadow-[0_6px_20px_rgba(22,163,74,0.35)] hover:shadow-[0_8px_28px_rgba(22,163,74,0.45)] hover:scale-[1.02]'
+                }
+              `}
             >
               {loading ? (
-                <span style={styles.btnLoading}>
-                  <span className="spin" style={{ display: 'inline-block' }}>⏳</span>
+                <span className="flex items-center justify-center gap-2">
+                  <span className="inline-block animate-[spin_1.5s_linear_infinite]">⏳</span>
                   {activeTab === 'identify' ? 'Identifying...' : 'Analyzing...'}
                 </span>
               ) : activeTab === 'identify' ? '🔍 Identify Plant' : '🔬 Check Health'}
@@ -241,102 +229,101 @@ export default function PlantAIPage() {
           </div>
 
           {/* Results section */}
-          <div className="fade-up stagger-3" style={styles.resultsSection}>
+          <div className={`
+            bg-white rounded-[20px] min-h-[500px]
+            border border-[rgba(20,83,45,0.06)]
+            shadow-[0_4px_16px_rgba(20,83,45,0.06)]
+            overflow-hidden flex flex-col
+            animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0 [animation-delay:0.3s]
+          `}>
             {!result && !loading && (
-              <div style={styles.placeholder}>
-                <div style={styles.placeholderIcon} className="float">
+              <div className="flex-1 flex flex-col items-center justify-center gap-3 p-12 text-center">
+                <div className="text-[64px] mb-2 inline-block animate-[float_3s_ease-in-out_infinite]">
                   {activeTab === 'identify' ? '🌱' : '🏥'}
                 </div>
-                <h3 style={styles.placeholderTitle}>
+                <h3 className="text-[22px] font-bold text-[#111827]">
                   {activeTab === 'identify'
                     ? 'Ready to identify'
                     : 'Ready to analyze'
                   }
                 </h3>
-                <p style={styles.placeholderText}>
+                <p className="text-[15px] text-[#6b7280] max-w-[280px] leading-[1.6]">
                   {activeTab === 'identify'
                     ? 'Upload a plant photo and we\'ll identify the species'
                     : 'Upload a photo of your plant to check its health'
                   }
                 </p>
-                <div style={styles.poweredBy}>
-                  <span style={styles.poweredByText}>Powered by</span>
-                  <span style={styles.poweredByBadge}>🌿 PlantNet AI</span>
+                <div className="flex items-center gap-2 mt-4">
+                  <span className="text-[13px] text-[#9ca3af]">Powered by</span>
+                  <span className="bg-[#f0fdf4] text-[#16a34a] px-3 py-1 rounded-[50px] text-[13px] font-bold border border-[#bbf7d0]">
+                    🌿 PlantNet AI
+                  </span>
                 </div>
               </div>
             )}
 
             {loading && (
-              <div style={styles.analyzing}>
-                <div style={styles.analyzeAnim} className="spin">🔍</div>
-                <h3 style={styles.analyzingTitle}>
+              <div className="flex-1 flex flex-col items-center justify-center gap-4 p-12 text-center">
+                <div className="text-[56px] inline-block animate-[spin_1.5s_linear_infinite]">🔍</div>
+                <h3 className="text-xl font-bold text-[#111827]">
                   {activeTab === 'identify' ? 'Identifying your plant...' : 'Analyzing plant health...'}
                 </h3>
-                <p style={styles.analyzingText}>
+                <p className="text-[14px] text-[#6b7280]">
                   Comparing with millions of plant species
                 </p>
-                <div style={styles.progressBar}>
-                  <div style={styles.progressFill} />
+                <div className="w-full max-w-[300px] h-1.5 bg-[#e5e7eb] rounded-[3px] overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-[#16a34a] to-[#22c55e] rounded-[3px] animate-[progress_8s_ease_forwards]" />
                 </div>
-                <p style={styles.analyzingHint}>This may take up to 10 seconds</p>
+                <p className="text-xs text-[#9ca3af]">This may take up to 10 seconds</p>
               </div>
             )}
 
             {/* Identification Results */}
             {result && !loading && activeTab === 'identify' && (
-              <div style={styles.resultCard} className="scale-in">
-
+              <div className="flex-1 flex flex-col animate-[scaleIn_0.3s_cubic-bezier(0.16,1,0.3,1)_forwards]">
                 {/* Status header */}
-                <div style={{
-                  ...styles.resultHeader,
-                  background: result.status === 'identified' ? '#f0fdf4' : '#fff7ed',
-                  borderBottom: `1px solid ${result.status === 'identified' ? '#bbf7d0' : '#fed7aa'}`,
-                }}>
-                  <span style={styles.resultHeaderIcon}>
+                <div className={`
+                  flex items-center gap-3 px-6 py-5
+                  ${result.status === 'identified' ? 'bg-[#f0fdf4] border-b border-[#bbf7d0]' : 'bg-[#fff7ed] border-b border-[#fed7aa]'}
+                `}>
+                  <span className="text-[32px] flex-shrink-0">
                     {result.status === 'identified' ? '✅' : '❓'}
                   </span>
                   <div>
-                    <p style={styles.resultHeaderTitle}>
+                    <p className="text-base font-bold text-[#111827] mb-0.5">
                       {result.status === 'identified' ? 'Plant Identified!' : 'Not Identified'}
                     </p>
-                    <p style={styles.resultHeaderMsg}>{result.message}</p>
+                    <p className="text-[13px] text-[#6b7280]">{result.message}</p>
                   </div>
                 </div>
 
                 {/* Best match */}
                 {result.best_match && (
-                  <div
-                    style={{
-                      ...styles.bestMatch,
-                      padding: isMobile ? '16px' : '20px 24px',
-                    }}
-                  >
-                    <div style={styles.bestMatchHeader}>
-                      <span style={styles.bestMatchLabel}>Best Match</span>
-                      <div style={{
-                        ...styles.confidenceBadge,
-                        background: confidenceColor(result.best_match.confidence_label) + '20',
-                        color: confidenceColor(result.best_match.confidence_label),
-                      }}>
+                  <div className={`${isMobile ? 'p-4' : 'p-6 px-6'} flex flex-col gap-3`}>
+                    <div className="flex justify-between items-center">
+                      <span className="text-[11px] font-bold text-[#9ca3af] uppercase tracking-[0.5px]">
+                        Best Match
+                      </span>
+                      <div className={`${confidenceColor(result.best_match.confidence_label)} px-3 py-1 rounded-[50px] text-xs font-bold`}>
                         {result.best_match.confidence_label} — {result.best_match.confidence}%
                       </div>
                     </div>
 
-                    <h2 style={styles.plantName}>
+                    <h2 className="text-[26px] font-extrabold text-[#111827] leading-[1.2]">
                       {result.best_match.common_names[0] || result.best_match.scientific_name}
                     </h2>
-                    <p style={styles.scientificName}>
+                    <p className="text-[14px] text-[#9ca3af] italic">
                       {result.best_match.scientific_name}
                     </p>
 
-                    <div style={styles.plantMeta}>
+                    <div className="flex gap-2 flex-wrap">
                       {result.best_match.family && (
-                        <div style={styles.metaChip}>
+                        <div className="bg-[#f0fdf4] text-[#15803d] px-3 py-1 rounded-[50px] text-xs font-semibold border border-[#bbf7d0]">
                           🌿 Family: {result.best_match.family}
                         </div>
                       )}
                       {result.best_match.genus && (
-                        <div style={styles.metaChip}>
+                        <div className="bg-[#f0fdf4] text-[#15803d] px-3 py-1 rounded-[50px] text-xs font-semibold border border-[#bbf7d0]">
                           🔬 Genus: {result.best_match.genus}
                         </div>
                       )}
@@ -344,23 +331,25 @@ export default function PlantAIPage() {
 
                     {/* Other common names */}
                     {result.best_match.common_names.length > 1 && (
-                      <div style={styles.otherNames}>
-                        <span style={styles.otherNamesLabel}>Also known as: </span>
+                      <div className="text-[13px] text-[#6b7280] bg-[#f9fafb] px-3.5 py-2.5 rounded-[10px]">
+                        <span className="font-medium">Also known as: </span>
                         {result.best_match.common_names.slice(1).join(', ')}
                       </div>
                     )}
 
                     {/* Reference images */}
                     {result.best_match.reference_images?.length > 0 && (
-                      <div style={styles.refImages}>
-                        <p style={styles.refImagesLabel}>Reference images:</p>
-                        <div style={styles.refImagesGrid}>
+                      <div>
+                        <p className="text-xs text-[#9ca3af] font-semibold uppercase mb-2">
+                          Reference images:
+                        </p>
+                        <div className="flex gap-2">
                           {result.best_match.reference_images.map((url, i) => (
                             <img
                               key={i}
                               src={url}
                               alt="Reference"
-                              style={styles.refImage}
+                              className="w-20 h-20 object-cover rounded-[10px] border-2 border-[#e5e7eb]"
                             />
                           ))}
                         </div>
@@ -371,22 +360,19 @@ export default function PlantAIPage() {
 
                 {/* Other matches */}
                 {result.all_results?.length > 1 && (
-                  <div style={styles.otherMatches}>
-                    <p style={styles.otherMatchesTitle}>
+                  <div className="px-6 py-4 border-t border-[#f3f4f6]">
+                    <p className="text-xs font-bold text-[#9ca3af] uppercase mb-2.5">
                       Other possibilities:
                     </p>
                     {result.all_results.slice(1, 4).map((r, i) => (
-                      <div key={i} style={styles.otherMatch}>
-                        <div style={styles.otherMatchInfo}>
-                          <p style={styles.otherMatchName}>
+                      <div key={i} className="flex justify-between items-center py-2 border-b border-[#f9fafb]">
+                        <div>
+                          <p className="text-[14px] font-semibold text-[#111827]">
                             {r.common_names[0] || r.scientific_name}
                           </p>
-                          <p style={styles.otherMatchSci}>{r.scientific_name}</p>
+                          <p className="text-xs text-[#9ca3af] italic">{r.scientific_name}</p>
                         </div>
-                        <div style={{
-                          ...styles.otherMatchConf,
-                          color: confidenceColor(r.confidence_label),
-                        }}>
+                        <div className={`${confidenceColor(r.confidence_label)} text-[14px] font-bold`}>
                           {r.confidence}%
                         </div>
                       </div>
@@ -396,18 +382,21 @@ export default function PlantAIPage() {
 
                 {/* Tips if not identified */}
                 {result.status !== 'identified' && result.tips && (
-                  <div style={styles.tipsResult}>
-                    <p style={styles.tipsResultTitle}>📸 Try these tips:</p>
+                  <div className="mx-6 my-4 bg-[#fff7ed] border border-[#fed7aa] rounded-xl p-4 flex flex-col gap-2">
+                    <p className="text-[14px] font-bold text-[#b45309] mb-1">📸 Try these tips:</p>
                     {result.tips.map((tip, i) => (
-                      <div key={i} style={styles.tip}>
-                        <span style={styles.tipDot}>→</span>
+                      <div key={i} className="flex items-center gap-2 text-[13px] text-[#374151]">
+                        <span className="text-[#b45309] font-bold flex-shrink-0">→</span>
                         <span>{tip}</span>
                       </div>
                     ))}
                   </div>
                 )}
 
-                <button onClick={handleReset} style={styles.tryAgainBtn}>
+                <button 
+                  onClick={handleReset} 
+                  className="mx-6 mb-6 bg-[#f0fdf4] text-[#16a34a] py-3.5 rounded-xl text-[15px] font-bold cursor-pointer border-[1.5px] border-[#bbf7d0] transition-all duration-200 hover:bg-[#dcfce7]"
+                >
                   📸 Try Another Photo
                 </button>
               </div>
@@ -415,27 +404,26 @@ export default function PlantAIPage() {
 
             {/* Disease Detection Results */}
             {result && !loading && activeTab === 'disease' && (
-              <div style={styles.resultCard} className="scale-in">
-                <div style={{
-                  ...styles.resultHeader,
-                  background: result.health_score >= 70 ? '#f0fdf4' : '#fff7ed',
-                  borderBottom: `1px solid ${result.health_score >= 70 ? '#bbf7d0' : '#fed7aa'}`,
-                }}>
-                  <span style={styles.resultHeaderIcon}>
+              <div className="flex-1 flex flex-col animate-[scaleIn_0.3s_cubic-bezier(0.16,1,0.3,1)_forwards]">
+                <div className={`
+                  flex items-center gap-3 px-6 py-5
+                  ${result.health_score >= 70 ? 'bg-[#f0fdf4] border-b border-[#bbf7d0]' : 'bg-[#fff7ed] border-b border-[#fed7aa]'}
+                `}>
+                  <span className="text-[32px] flex-shrink-0">
                     {result.health_score >= 70 ? '💚' : result.health_score >= 50 ? '💛' : '🔴'}
                   </span>
                   <div>
-                    <p style={styles.resultHeaderTitle}>Health Analysis</p>
-                    <p style={styles.resultHeaderMsg}>{result.message}</p>
+                    <p className="text-base font-bold text-[#111827] mb-0.5">Health Analysis</p>
+                    <p className="text-[13px] text-[#6b7280]">{result.message}</p>
                   </div>
                 </div>
 
                 {result.plant_identified && (
-                  <div style={styles.identifiedPlant}>
-                    <span style={styles.identifiedLabel}>Plant detected:</span>
-                    <span style={styles.identifiedName}>{result.plant_identified}</span>
+                  <div className="flex items-center gap-2 px-6 py-3.5 bg-[#f9fafb] border-b border-[#f3f4f6] flex-wrap">
+                    <span className="text-[13px] text-[#6b7280] font-medium">Plant detected:</span>
+                    <span className="text-[15px] font-bold text-[#111827]">{result.plant_identified}</span>
                     {result.identification_confidence && (
-                      <span style={styles.identifiedConf}>
+                      <span className="text-xs text-[#16a34a] bg-[#f0fdf4] px-2 py-0.5 rounded-[50px] font-semibold">
                         {result.identification_confidence}% confidence
                       </span>
                     )}
@@ -443,57 +431,60 @@ export default function PlantAIPage() {
                 )}
 
                 {result.health_score && (
-                  <div style={styles.healthScore}>
-                    <div style={styles.healthScoreHeader}>
-                      <span style={styles.healthScoreLabel}>Health Score</span>
-                      <span style={{
-                        ...styles.healthScoreValue,
-                        color: result.health_score >= 70 ? '#16a34a' : result.health_score >= 50 ? '#d97706' : '#ef4444'
-                      }}>
+                  <div className="px-6 py-5 flex flex-col gap-2.5">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[14px] font-semibold text-[#374151]">Health Score</span>
+                      <span className={`text-[22px] font-extrabold ${
+                        result.health_score >= 70 ? 'text-[#16a34a]' : 
+                        result.health_score >= 50 ? 'text-[#d97706]' : 'text-[#ef4444]'
+                      }`}>
                         {result.health_score}/100
                       </span>
                     </div>
-                    <div style={styles.healthBar}>
-                      <div style={{
-                        ...styles.healthBarFill,
-                        width: `${result.health_score}%`,
-                        background: result.health_score >= 70
-                          ? 'linear-gradient(90deg, #16a34a, #22c55e)'
+                    <div className="h-2.5 bg-[#f3f4f6] rounded-[5px] overflow-hidden">
+                      <div className={`
+                        h-full rounded-[5px] transition-all duration-[1s]
+                        ${result.health_score >= 70 
+                          ? 'bg-gradient-to-r from-[#16a34a] to-[#22c55e]' 
                           : result.health_score >= 50
-                          ? 'linear-gradient(90deg, #d97706, #f59e0b)'
-                          : 'linear-gradient(90deg, #ef4444, #f87171)',
-                      }} />
+                          ? 'bg-gradient-to-r from-[#d97706] to-[#f59e0b]'
+                          : 'bg-gradient-to-r from-[#ef4444] to-[#f87171]'
+                        }
+                      `} style={{ width: `${result.health_score}%` }} />
                     </div>
-                    <span style={styles.healthLabel}>{result.health_label}</span>
+                    <span className="text-[13px] text-[#6b7280] font-medium">{result.health_label}</span>
                   </div>
                 )}
 
                 {result.diseases_detected?.length === 0 && (
-                  <div style={styles.healthyBadge}>
+                  <div className="mx-6 bg-[#dcfce7] text-[#15803d] px-4 py-3 rounded-xl text-[15px] font-bold text-center">
                     ✅ No diseases detected
                   </div>
                 )}
 
                 {result.recommendation && (
-                  <div style={styles.recommendation}>
-                    <p style={styles.recommendationTitle}>💡 Recommendation</p>
-                    <p style={styles.recommendationText}>{result.recommendation}</p>
+                  <div className="mx-6 mt-4 bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl p-4">
+                    <p className="text-[14px] font-bold text-[#15803d] mb-1.5">💡 Recommendation</p>
+                    <p className="text-[14px] text-[#374151] leading-[1.6]">{result.recommendation}</p>
                   </div>
                 )}
 
                 {result.care_tips && (
-                  <div style={styles.careTips}>
-                    <p style={styles.careTipsTitle}>🌿 Care checklist</p>
+                  <div className="mx-6 mt-4 flex flex-col gap-2">
+                    <p className="text-[14px] font-bold text-[#374151] mb-1">🌿 Care checklist</p>
                     {result.care_tips.map((tip, i) => (
-                      <div key={i} style={styles.tip}>
-                        <span style={styles.tipDot}>☐</span>
+                      <div key={i} className="flex items-center gap-2 text-[13px] text-[#374151]">
+                        <span className="text-[#16a34a] font-bold flex-shrink-0">☐</span>
                         <span>{tip}</span>
                       </div>
                     ))}
                   </div>
                 )}
 
-                <button onClick={handleReset} style={styles.tryAgainBtn}>
+                <button 
+                  onClick={handleReset} 
+                  className="mx-6 mb-6 mt-4 bg-[#f0fdf4] text-[#16a34a] py-3.5 rounded-xl text-[15px] font-bold cursor-pointer border-[1.5px] border-[#bbf7d0] transition-all duration-200 hover:bg-[#dcfce7]"
+                >
                   📸 Try Another Photo
                 </button>
               </div>
@@ -503,441 +494,27 @@ export default function PlantAIPage() {
       </div>
 
       <style>{`
-        .fade-up { animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
-        .scale-in { animation: scaleIn 0.3s cubic-bezier(0.16,1,0.3,1) forwards; }
-        .float { animation: float 3s ease-in-out infinite; display: inline-block; }
-        .spin { animation: spin 1.5s linear infinite; }
-        .stagger-1 { animation-delay: 0.1s; opacity: 0; }
-        .stagger-2 { animation-delay: 0.2s; opacity: 0; }
-        .stagger-3 { animation-delay: 0.3s; opacity: 0; }
-        @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes scaleIn { from{opacity:0;transform:scale(0.96)} to{opacity:1;transform:scale(1)} }
-        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-        @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
-        @keyframes progress { from{width:0%} to{width:85%} }
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scaleIn {
+          from { opacity: 0; transform: scale(0.96); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-8px); }
+        }
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes progress {
+          from { width: 0%; }
+          to { width: 85%; }
+        }
       `}</style>
     </div>
   )
-}
-
-const styles = {
-  page: { minHeight: '100vh', padding: '40px 24px 60px' },
-  container: { maxWidth: '1100px', margin: '0 auto' },
-  header: { textAlign: 'center', marginBottom: '32px' },
-  headerIcon: { fontSize: '56px', marginBottom: '12px' },
-  title: { fontSize: '36px', fontWeight: '800', color: '#111827', marginBottom: '8px' },
-  subtitle: { fontSize: '17px', color: '#6b7280' },
-
-  tabs: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '12px',
-    marginBottom: '32px',
-    maxWidth: '600px',
-    margin: '0 auto 32px',
-  },
-  tab: {
-    padding: '16px 20px',
-    borderRadius: '14px',
-    border: 'none',
-    cursor: 'pointer',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '4px',
-    transition: 'all 0.2s',
-  },
-  tabLabel: { fontSize: '15px', fontWeight: '700' },
-  tabDesc: { fontSize: '12px' },
-
-  layout: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '24px',
-    alignItems: 'start',
-  },
-
-  uploadSection: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-    position: 'sticky',
-    top: '88px',
-  },
-  dropZone: {
-    border: '2px dashed #e5e7eb',
-    borderRadius: '20px',
-    minHeight: '300px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    overflow: 'hidden',
-    transition: 'all 0.2s',
-    background: '#ffffff',
-  },
-  previewWrapper: {
-    width: '100%',
-    height: '300px',
-    position: 'relative',
-  },
-  previewImg: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-  },
-  previewOverlay: {
-    position: 'absolute',
-    inset: 0,
-    background: 'rgba(0,0,0,0.4)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    opacity: 0,
-    transition: 'opacity 0.2s',
-  },
-  changeBtn: {
-    background: 'rgba(255,255,255,0.9)',
-    color: '#111827',
-    padding: '10px 20px',
-    borderRadius: '50px',
-    fontSize: '14px',
-    fontWeight: '700',
-    border: 'none',
-    cursor: 'pointer',
-  },
-  dropContent: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '10px',
-    padding: '40px',
-    textAlign: 'center',
-  },
-  dropIcon: { fontSize: '56px', marginBottom: '8px' },
-  dropTitle: { fontSize: '17px', fontWeight: '700', color: '#111827' },
-  dropSubtitle: { fontSize: '14px', color: '#6b7280' },
-  dropFormats: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' },
-  formatChip: {
-    background: '#f0fdf4',
-    color: '#16a34a',
-    padding: '3px 10px',
-    borderRadius: '50px',
-    fontSize: '12px',
-    fontWeight: '600',
-    border: '1px solid #bbf7d0',
-  },
-
-  tipsCard: {
-    background: '#f0fdf4',
-    border: '1px solid #bbf7d0',
-    borderRadius: '14px',
-    padding: '16px 20px',
-  },
-  tipsTitle: { fontSize: '14px', fontWeight: '700', color: '#15803d', marginBottom: '10px' },
-  tipsList: { display: 'flex', flexDirection: 'column', gap: '6px' },
-  tip: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#374151' },
-  tipDot: { color: '#16a34a', fontWeight: '700', flexShrink: 0 },
-
-  analyzeBtn: {
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '16px',
-    borderRadius: '14px',
-    fontSize: '16px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    border: 'none',
-    boxShadow: '0 6px 20px rgba(22,163,74,0.35)',
-    transition: 'all 0.2s',
-  },
-  analyzeBtnDisabled: {
-    background: '#e5e7eb',
-    color: '#9ca3af',
-    padding: '16px',
-    borderRadius: '14px',
-    fontSize: '16px',
-    fontWeight: '700',
-    cursor: 'not-allowed',
-    border: 'none',
-  },
-  btnLoading: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '8px',
-  },
-
-  resultsSection: {
-    background: '#ffffff',
-    borderRadius: '20px',
-    minHeight: '500px',
-    border: '1px solid rgba(20,83,45,0.06)',
-    boxShadow: '0 4px 16px rgba(20,83,45,0.06)',
-    overflow: 'hidden',
-    display: 'flex',
-    flexDirection: 'column',
-  },
-
-  placeholder: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '12px',
-    padding: '48px 32px',
-    textAlign: 'center',
-  },
-  placeholderIcon: { fontSize: '64px', marginBottom: '8px' },
-  placeholderTitle: { fontSize: '22px', fontWeight: '700', color: '#111827' },
-  placeholderText: { fontSize: '15px', color: '#6b7280', maxWidth: '280px', lineHeight: '1.6' },
-  poweredBy: { display: 'flex', alignItems: 'center', gap: '8px', marginTop: '16px' },
-  poweredByText: { fontSize: '13px', color: '#9ca3af' },
-  poweredByBadge: {
-    background: '#f0fdf4',
-    color: '#16a34a',
-    padding: '4px 12px',
-    borderRadius: '50px',
-    fontSize: '13px',
-    fontWeight: '700',
-    border: '1px solid #bbf7d0',
-  },
-
-  analyzing: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '16px',
-    padding: '48px',
-    textAlign: 'center',
-  },
-  analyzeAnim: { fontSize: '56px', display: 'inline-block' },
-  analyzingTitle: { fontSize: '20px', fontWeight: '700', color: '#111827' },
-  analyzingText: { fontSize: '14px', color: '#6b7280' },
-  progressBar: {
-    width: '100%',
-    maxWidth: '300px',
-    height: '6px',
-    background: '#e5e7eb',
-    borderRadius: '3px',
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    background: 'linear-gradient(90deg, #16a34a, #22c55e)',
-    borderRadius: '3px',
-    animation: 'progress 8s ease forwards',
-  },
-  analyzingHint: { fontSize: '12px', color: '#9ca3af' },
-
-  resultCard: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  resultHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '20px 24px',
-  },
-  resultHeaderIcon: { fontSize: '32px', flexShrink: 0 },
-  resultHeaderTitle: { fontSize: '16px', fontWeight: '700', color: '#111827', marginBottom: '2px' },
-  resultHeaderMsg: { fontSize: '13px', color: '#6b7280' },
-
-  bestMatch: {
-    padding: '20px 24px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
-  },
-  bestMatchHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  bestMatchLabel: {
-    fontSize: '11px',
-    fontWeight: '700',
-    color: '#9ca3af',
-    textTransform: 'uppercase',
-    letterSpacing: '0.5px',
-  },
-  confidenceBadge: {
-    padding: '4px 12px',
-    borderRadius: '50px',
-    fontSize: '12px',
-    fontWeight: '700',
-  },
-  plantName: {
-    fontSize: '26px',
-    fontWeight: '800',
-    color: '#111827',
-    lineHeight: '1.2',
-  },
-  scientificName: {
-    fontSize: '14px',
-    color: '#9ca3af',
-    fontStyle: 'italic',
-  },
-  plantMeta: { display: 'flex', gap: '8px', flexWrap: 'wrap' },
-  metaChip: {
-    background: '#f0fdf4',
-    color: '#15803d',
-    padding: '4px 12px',
-    borderRadius: '50px',
-    fontSize: '12px',
-    fontWeight: '600',
-    border: '1px solid #bbf7d0',
-  },
-  otherNames: {
-    fontSize: '13px',
-    color: '#6b7280',
-    background: '#f9fafb',
-    padding: '10px 14px',
-    borderRadius: '10px',
-  },
-  refImages: {},
-  refImagesLabel: {
-    fontSize: '12px',
-    color: '#9ca3af',
-    fontWeight: '600',
-    marginBottom: '8px',
-    textTransform: 'uppercase',
-  },
-  refImagesGrid: { display: 'flex', gap: '8px' },
-  refImage: {
-    width: '80px',
-    height: '80px',
-    objectFit: 'cover',
-    borderRadius: '10px',
-    border: '2px solid #e5e7eb',
-  },
-
-  otherMatches: {
-    padding: '16px 24px',
-    borderTop: '1px solid #f3f4f6',
-  },
-  otherMatchesTitle: {
-    fontSize: '12px',
-    fontWeight: '700',
-    color: '#9ca3af',
-    textTransform: 'uppercase',
-    marginBottom: '10px',
-  },
-  otherMatch: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '8px 0',
-    borderBottom: '1px solid #f9fafb',
-  },
-  otherMatchInfo: {},
-  otherMatchName: { fontSize: '14px', fontWeight: '600', color: '#111827' },
-  otherMatchSci: { fontSize: '12px', color: '#9ca3af', fontStyle: 'italic' },
-  otherMatchConf: { fontSize: '14px', fontWeight: '700' },
-
-  tipsResult: {
-    margin: '16px 24px',
-    background: '#fff7ed',
-    border: '1px solid #fed7aa',
-    borderRadius: '12px',
-    padding: '16px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-  },
-  tipsResultTitle: { fontSize: '14px', fontWeight: '700', color: '#b45309', marginBottom: '4px' },
-
-  tryAgainBtn: {
-    margin: '16px 24px 24px',
-    background: '#f0fdf4',
-    color: '#16a34a',
-    padding: '13px',
-    borderRadius: '12px',
-    fontSize: '15px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    border: '1.5px solid #bbf7d0',
-    transition: 'all 0.2s',
-  },
-
-  // Disease results
-  identifiedPlant: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '14px 24px',
-    background: '#f9fafb',
-    borderBottom: '1px solid #f3f4f6',
-    flexWrap: 'wrap',
-  },
-  identifiedLabel: { fontSize: '13px', color: '#6b7280', fontWeight: '500' },
-  identifiedName: { fontSize: '15px', fontWeight: '700', color: '#111827' },
-  identifiedConf: {
-    fontSize: '12px',
-    color: '#16a34a',
-    background: '#f0fdf4',
-    padding: '2px 8px',
-    borderRadius: '50px',
-    fontWeight: '600',
-  },
-
-  healthScore: {
-    padding: '20px 24px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '10px',
-  },
-  healthScoreHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  healthScoreLabel: { fontSize: '14px', fontWeight: '600', color: '#374151' },
-  healthScoreValue: { fontSize: '22px', fontWeight: '800' },
-  healthBar: {
-    height: '10px',
-    background: '#f3f4f6',
-    borderRadius: '5px',
-    overflow: 'hidden',
-  },
-  healthBarFill: {
-    height: '100%',
-    borderRadius: '5px',
-    transition: 'width 1s ease',
-  },
-  healthLabel: { fontSize: '13px', color: '#6b7280', fontWeight: '500' },
-
-  healthyBadge: {
-    margin: '0 24px',
-    background: '#dcfce7',
-    color: '#15803d',
-    padding: '12px 16px',
-    borderRadius: '12px',
-    fontSize: '15px',
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-
-  recommendation: {
-    margin: '16px 24px 0',
-    background: '#f0fdf4',
-    border: '1px solid #bbf7d0',
-    borderRadius: '12px',
-    padding: '16px',
-  },
-  recommendationTitle: { fontSize: '14px', fontWeight: '700', color: '#15803d', marginBottom: '6px' },
-  recommendationText: { fontSize: '14px', color: '#374151', lineHeight: '1.6' },
-
-  careTips: {
-    margin: '16px 24px 0',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-  },
-  careTipsTitle: { fontSize: '14px', fontWeight: '700', color: '#374151', marginBottom: '4px' },
 }

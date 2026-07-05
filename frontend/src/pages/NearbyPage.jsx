@@ -44,7 +44,7 @@ export default function NearbyPage() {
       })
       setNearby(res.data.results)
       if (res.data.results.length === 0) {
-        toast('No plants found nearby. Try increasing the radius.', { icon: '' })
+        toast('No plants found nearby. Try increasing the radius.', { icon: '🌱' })
       }
     } catch {
       toast.error('Failed to fetch nearby posts')
@@ -77,24 +77,28 @@ export default function NearbyPage() {
   }
 
   return (
-    <div style={styles.page}>
-      <div style={styles.container}>
-        <h1 style={styles.title}>Plants Near You</h1>
-        <p style={styles.subtitle}>
+    <div className="min-h-screen bg-[#f0fdf4] py-10 px-6">
+      <div className="max-w-[1200px] mx-auto">
+        <h1 className="text-[32px] font-extrabold text-[#111827] mb-2">
+          Plants Near You
+        </h1>
+        <p className="text-[#6b7280] mb-8">
           Find plants available for exchange in your area
         </p>
 
         {/* Location card */}
-        <div style={styles.locationCard}>
-          <div style={styles.locationTop}>
+        <div className="bg-white rounded-2xl p-6 shadow-[0_1px_3px_rgba(0,0,0,0.1)] mb-8">
+          <div className="flex justify-between items-center mb-5 flex-wrap gap-4">
             <div>
-              <h3 style={styles.locationTitle}>Your Location</h3>
+              <h3 className="text-base font-bold text-[#111827] mb-1">
+                Your Location
+              </h3>
               {coords ? (
-                <p style={styles.coordsText}>
+                <p className="text-[14px] text-[#16a34a] font-medium">
                   {coords.latitude.toFixed(4)}, {coords.longitude.toFixed(4)}
                 </p>
               ) : (
-                <p style={styles.coordsHint}>
+                <p className="text-[14px] text-[#9ca3af]">
                   Click the button to detect your location
                 </p>
               )}
@@ -102,15 +106,22 @@ export default function NearbyPage() {
             <button
               onClick={handleGetLocation}
               disabled={locating}
-              style={locating ? styles.locateBtnDisabled : styles.locateBtn}
+              className={`
+                px-5 py-3 rounded-lg text-[14px] font-semibold border-none
+                transition-all duration-200
+                ${locating 
+                  ? 'bg-[#9ca3af] text-white cursor-not-allowed' 
+                  : 'bg-[#16a34a] text-white cursor-pointer hover:bg-[#15803d] shadow-[0_4px_12px_rgba(22,163,74,0.3)] hover:shadow-[0_6px_16px_rgba(22,163,74,0.4)]'
+                }
+              `}
             >
               {locating ? 'Detecting...' : '🎯 Detect Location'}
             </button>
           </div>
 
           {/* Radius slider */}
-          <div style={styles.radiusRow}>
-            <label style={styles.radiusLabel}>
+          <div className="mb-4">
+            <label className="text-[14px] text-[#374151] block mb-2">
               Search radius: <strong>{radius} km</strong>
             </label>
             <input
@@ -119,28 +130,28 @@ export default function NearbyPage() {
               max="200"
               value={radius}
               onChange={e => handleRadiusChange(Number(e.target.value))}
-              style={styles.slider}
+              className="w-full cursor-pointer accent-[#16a34a]"
             />
           </div>
 
           {/* Save location (for logged in users) */}
           {coords && isAuthenticated && (
-            <div style={styles.saveRow}>
+            <div className="flex gap-3 flex-wrap mt-4">
               <input
                 placeholder="City (optional)"
                 value={city}
                 onChange={e => setCity(e.target.value)}
-                style={styles.cityInput}
+                className="flex-1 min-w-[140px] px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-[14px] focus:outline-none focus:border-[#16a34a] focus:shadow-[0_0_0_3px_rgba(22,163,74,0.1)]"
               />
               <input
                 placeholder="State (optional)"
                 value={state}
                 onChange={e => setState(e.target.value)}
-                style={styles.cityInput}
+                className="flex-1 min-w-[140px] px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-[14px] focus:outline-none focus:border-[#16a34a] focus:shadow-[0_0_0_3px_rgba(22,163,74,0.1)]"
               />
               <button
                 onClick={handleSaveLocation}
-                style={styles.saveBtn}
+                className="bg-[#0284c7] text-white px-5 py-2.5 rounded-lg text-[14px] font-semibold cursor-pointer border-none hover:bg-[#0369a1] transition-colors duration-200"
               >
                 💾 Save Location
               </button>
@@ -150,18 +161,20 @@ export default function NearbyPage() {
 
         {/* Results */}
         {loading ? (
-          <div style={styles.loading}>Searching nearby plants...</div>
+          <div className="text-center py-15 text-[#6b7280]">
+            Searching nearby plants...
+          </div>
         ) : nearby.length > 0 ? (
           <>
-            <h2 style={styles.resultsTitle}>
+            <h2 className="text-[18px] font-bold text-[#111827] mb-5">
               {nearby.length} plant{nearby.length !== 1 ? 's' : ''} found
               within {radius}km
             </h2>
-            <div style={styles.grid}>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
               {nearby.map(post => (
-                <div key={post.id} style={styles.postWrapper}>
+                <div key={post.id} className="relative">
                   <PostCard post={post} />
-                  <div style={styles.distanceBadge}>
+                  <div className="absolute top-3 right-3 bg-black/70 text-white px-2.5 py-1 rounded-[20px] text-xs font-semibold">
                     {post.distance_km} km away
                   </div>
                 </div>
@@ -169,77 +182,22 @@ export default function NearbyPage() {
             </div>
           </>
         ) : coords ? (
-          <div style={styles.empty}>
+          <div className="text-center py-15 text-[#6b7280]">
             <p>No plants found within {radius}km.</p>
-            <p style={styles.emptyHint}>
+            <p className="mt-2 text-[14px]">
               Try increasing the search radius or
-              <Link to="/create-post" style={styles.link}>
+              <Link to="/create-post" className="text-[#16a34a] font-semibold hover:underline">
                 {' '}add your own plant!
               </Link>
             </p>
           </div>
         ) : (
-          <div style={styles.prompt}>
-            <p style={styles.promptIcon}></p>
+          <div className="text-center py-15 text-[#9ca3af]">
+            <div className="text-[48px] mb-4 inline-block">📍</div>
             <p>Detect your location to find nearby plants</p>
           </div>
         )}
       </div>
     </div>
   )
-}
-
-const styles = {
-  page: { minHeight: '100vh', background: '#f0fdf4', padding: '40px 24px' },
-  container: { maxWidth: '1200px', margin: '0 auto' },
-  title: { fontSize: '32px', fontWeight: '800', color: '#111827', marginBottom: '8px' },
-  subtitle: { color: '#6b7280', marginBottom: '32px' },
-  locationCard: {
-    background: '#ffffff', borderRadius: '16px', padding: '24px',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)', marginBottom: '32px',
-  },
-  locationTop: {
-    display: 'flex', justifyContent: 'space-between',
-    alignItems: 'center', marginBottom: '20px',
-  },
-  locationTitle: { fontSize: '16px', fontWeight: '700', color: '#111827', marginBottom: '4px' },
-  coordsText: { fontSize: '14px', color: '#16a34a', fontWeight: '500' },
-  coordsHint: { fontSize: '14px', color: '#9ca3af' },
-  locateBtn: {
-    background: '#16a34a', color: '#ffffff', padding: '12px 20px',
-    borderRadius: '8px', fontSize: '14px', fontWeight: '600',
-    cursor: 'pointer', border: 'none',
-  },
-  locateBtnDisabled: {
-    background: '#9ca3af', color: '#ffffff', padding: '12px 20px',
-    borderRadius: '8px', fontSize: '14px', fontWeight: '600',
-    cursor: 'not-allowed', border: 'none',
-  },
-  radiusRow: { marginBottom: '16px' },
-  radiusLabel: { fontSize: '14px', color: '#374151', display: 'block', marginBottom: '8px' },
-  slider: { width: '100%', cursor: 'pointer' },
-  saveRow: { display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '16px' },
-  cityInput: {
-    flex: 1, minWidth: '140px', padding: '10px 14px',
-    border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '14px',
-  },
-  saveBtn: {
-    background: '#0284c7', color: '#ffffff', padding: '10px 20px',
-    borderRadius: '8px', fontSize: '14px', fontWeight: '600',
-    cursor: 'pointer', border: 'none',
-  },
-  loading: { textAlign: 'center', padding: '60px', color: '#6b7280' },
-  resultsTitle: { fontSize: '18px', fontWeight: '700', color: '#111827', marginBottom: '20px' },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' },
-  postWrapper: { position: 'relative' },
-  distanceBadge: {
-    position: 'absolute', top: '12px', right: '12px',
-    background: 'rgba(0,0,0,0.7)', color: '#ffffff',
-    padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '600',
-  },
-  empty: { textAlign: 'center', padding: '60px', color: '#6b7280' },
-  emptyHint: { marginTop: '8px', fontSize: '14px' },
-  link: { color: '#16a34a', fontWeight: '600' },
-  prompt: { textAlign: 'center', padding: '60px', color: '#9ca3af' },
-  promptIcon: { fontSize: '48px', marginBottom: '16px' },
 }

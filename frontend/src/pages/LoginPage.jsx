@@ -32,26 +32,45 @@ export default function LoginPage() {
     }
   }
 
+  const getInputStyles = (name) => {
+    return `
+      flex items-center gap-2.5 border-[1.5px] rounded-xl px-3.5 py-0
+      bg-[#f9fafb] transition-all duration-200
+      ${focused === name ? 'border-[#16a34a] shadow-[0_0_0_3px_rgba(22,163,74,0.1)]' : 'border-[#e5e7eb]'}
+    `
+  }
+
   return (
-    <div
-      style={{
-        ...styles.page,
-        gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-      }}
-    >
+    <div className={`
+      min-h-screen grid
+      ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}
+    `}>
       {/* Left — decorative */}
       {!isMobile && (
-        <div style={styles.leftPanel}>
-          <div style={styles.leftContent}>
-            <div style={styles.leftContent}>
+        <div className="bg-gradient-to-br from-[#14532d] via-[#15803d] to-[#16a34a] flex items-center justify-center p-15 relative overflow-hidden">
+          <div className="relative z-[1]">
+            {/* Decorative floating emojis */}
+            <div className="absolute inset-[-60px] pointer-events-none">
+              <span className="absolute text-[32px] opacity-30 inline-block animate-[float_3s_ease-in-out_infinite]" style={{top: '10%', left: '10%', animationDelay: '0s'}}>🌿</span>
+              <span className="absolute text-[32px] opacity-30 inline-block animate-[float_3s_ease-in-out_infinite]" style={{top: '70%', right: '15%', animationDelay: '0.5s'}}>🌱</span>
+              <span className="absolute text-[32px] opacity-30 inline-block animate-[float_3s_ease-in-out_infinite]" style={{bottom: '20%', left: '20%', animationDelay: '1s'}}>🌺</span>
+              <span className="absolute text-[32px] opacity-30 inline-block animate-[float_3s_ease-in-out_infinite]" style={{top: '30%', right: '30%', animationDelay: '1.5s'}}>🌵</span>
+              <span className="absolute text-[32px] opacity-30 inline-block animate-[float_3s_ease-in-out_infinite]" style={{bottom: '40%', right: '10%', animationDelay: '0.8s'}}>🍃</span>
             </div>
-            <div style={styles.leftText}>
-              <h2 style={styles.leftTitle}>Welcome back to PlantExchange</h2>
-              <p style={styles.leftSubtitle}>Your community of plant lovers is waiting</p>
-              <div style={styles.leftFeatures}>
+
+            <div className="flex flex-col gap-4">
+              <h2 className="text-[32px] font-extrabold text-white leading-[1.2] max-w-[340px]">
+                Welcome back to PlantExchange
+              </h2>
+              <p className="text-[17px] text-white/75 leading-[1.6]">
+                Your community of plant lovers is waiting
+              </p>
+              <div className="flex flex-col gap-3 mt-2">
                 {['Trade plants with neighbors', 'Discover rare species', 'Connect with growers'].map((f, i) => (
-                  <div key={i} style={styles.feature}>
-                    <span style={styles.featureCheck}>✓</span>
+                  <div key={i} className="flex items-center gap-2.5 text-white/90 text-[15px]">
+                    <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                      ✓
+                    </span>
                     <span>{f}</span>
                   </div>
                 ))}
@@ -62,34 +81,34 @@ export default function LoginPage() {
       )}
 
       {/* Right — form */}
-      <div style={styles.rightPanel}>
-        <div
-          className="scale-in"
-          style={{
-            ...styles.formCard,
-            padding: isMobile ? '32px 24px' : '48px 40px',
-            borderRadius: isMobile ? '0' : '24px',
-            boxShadow: isMobile
-              ? 'none'
-              : '0 8px 40px rgba(20,83,45,0.08)',
-            minHeight: isMobile ? '100vh' : 'auto',
-          }}
-        >
-          <Link to="/" style={styles.logoLink}>
-            <span style={styles.logoText}>PlantExchange</span>
+      <div className="bg-[#fafaf9] flex items-center justify-center p-10 px-6">
+        <div className={`
+          w-full max-w-[420px] bg-white border border-[rgba(20,83,45,0.06)]
+          animate-[scaleIn_0.4s_cubic-bezier(0.16,1,0.3,1)_forwards]
+          ${isMobile 
+            ? 'p-8 px-6 rounded-none min-h-screen shadow-none' 
+            : 'p-12 px-10 rounded-2xl shadow-[0_8px_40px_rgba(20,83,45,0.08)]'
+          }
+        `}>
+          <Link to="/" className="flex items-center gap-2 no-underline mb-8 text-[18px]">
+            <span className="font-extrabold bg-gradient-to-br from-[#14532d] to-[#22c55e] bg-clip-text text-transparent">
+              PlantExchange
+            </span>
           </Link>
 
-          <h1 style={styles.title}>Sign in</h1>
-          <p style={styles.subtitle}>Enter your credentials to continue</p>
+          <h1 className="text-[28px] font-extrabold text-[#111827] mb-1.5">
+            Sign in
+          </h1>
+          <p className="text-[#6b7280] text-[15px] mb-8">
+            Enter your credentials to continue
+          </p>
 
-          <form onSubmit={handleSubmit} style={styles.form}>
-            <div style={styles.field}>
-              <label style={styles.label}>Email address</label>
-              <div style={{
-                ...styles.inputWrapper,
-                borderColor: focused === 'email' ? '#16a34a' : '#e5e7eb',
-                boxShadow: focused === 'email' ? '0 0 0 3px rgba(22,163,74,0.1)' : 'none',
-              }}>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <div className="flex flex-col gap-2">
+              <label className="text-[14px] font-semibold text-[#374151]">
+                Email address
+              </label>
+              <div className={getInputStyles('email')}>
                 <input
                   type="email"
                   name="email"
@@ -99,18 +118,16 @@ export default function LoginPage() {
                   onBlur={() => setFocused('')}
                   placeholder="you@example.com"
                   required
-                  style={styles.input}
+                  className="flex-1 border-none bg-transparent py-3.5 text-[15px] text-[#111827] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div style={styles.field}>
-              <label style={styles.label}>Password</label>
-              <div style={{
-                ...styles.inputWrapper,
-                borderColor: focused === 'password' ? '#16a34a' : '#e5e7eb',
-                boxShadow: focused === 'password' ? '0 0 0 3px rgba(22,163,74,0.1)' : 'none',
-              }}>
+            <div className="flex flex-col gap-2">
+              <label className="text-[14px] font-semibold text-[#374151]">
+                Password
+              </label>
+              <div className={getInputStyles('password')}>
                 <input
                   type="password"
                   name="password"
@@ -120,7 +137,7 @@ export default function LoginPage() {
                   onBlur={() => setFocused('')}
                   placeholder="••••••••"
                   required
-                  style={styles.input}
+                  className="flex-1 border-none bg-transparent py-3.5 text-[15px] text-[#111827] focus:outline-none"
                 />
               </div>
             </div>
@@ -128,246 +145,46 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              style={loading ? styles.btnDisabled : styles.btn}
+              className={`
+                py-3.5 rounded-xl text-[16px] font-bold border-none mt-1
+                transition-all duration-200
+                ${loading 
+                  ? 'bg-[#e5e7eb] text-[#9ca3af] cursor-not-allowed' 
+                  : 'bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white cursor-pointer shadow-[0_4px_16px_rgba(22,163,74,0.35)] hover:shadow-[0_6px_24px_rgba(22,163,74,0.45)] hover:scale-[1.02]'
+                }
+              `}
             >
-              {loading ? (
-                <span style={styles.btnLoading}>
-                  Signing in...
-                </span>
-              ) : 'Sign In →'}
+              {loading ? 'Signing in...' : 'Sign In →'}
             </button>
           </form>
 
-          <div style={styles.divider}>
-            <span style={styles.dividerLine} />
-            <span style={styles.dividerText}>New to PlantExchange?</span>
-            <span style={styles.dividerLine} />
+          <div className="flex items-center gap-3 my-6">
+            <div className="flex-1 h-px bg-[#e5e7eb]" />
+            <span className="text-[13px] text-[#9ca3af] whitespace-nowrap">
+              New to PlantExchange?
+            </span>
+            <div className="flex-1 h-px bg-[#e5e7eb]" />
           </div>
 
-          <Link to="/register" style={styles.registerLink}>
+          <Link 
+            to="/register" 
+            className="block text-center bg-[#f0fdf4] text-[#16a34a] py-3.5 rounded-xl text-[15px] font-bold no-underline border-[1.5px] border-[#bbf7d0] transition-all duration-200 hover:bg-[#dcfce7]"
+          >
             Create a free account
           </Link>
         </div>
       </div>
 
       <style>{`
-        .float { animation: float 3s ease-in-out infinite; }
-        .scale-in { animation: scaleIn 0.4s cubic-bezier(0.16,1,0.3,1) forwards; }
-        .spin { animation: spin 1s linear infinite; }
-        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-        @keyframes scaleIn { from{opacity:0;transform:scale(0.96)} to{opacity:1;transform:scale(1)} }
-        @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+        @keyframes float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-8px); }
+        }
+        @keyframes scaleIn {
+          from { opacity: 0; transform: scale(0.96); }
+          to { opacity: 1; transform: scale(1); }
+        }
       `}</style>
     </div>
   )
-}
-
-const styles = {
-  page: {
-    minHeight: '100vh',
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-  },
-  leftPanel: {
-    background: 'linear-gradient(145deg, #14532d 0%, #15803d 50%, #16a34a 100%)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '60px',
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  leftContent: {
-    position: 'relative',
-    zIndex: 1,
-  },
-  floatingEmojis: {
-    position: 'absolute',
-    inset: '-60px',
-    pointerEvents: 'none',
-  },
-  emoji: {
-    position: 'absolute',
-    fontSize: '32px',
-    opacity: 0.3,
-    display: 'inline-block',
-  },
-  leftText: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-  },
-  leftTitle: {
-    fontSize: '32px',
-    fontWeight: '800',
-    color: '#ffffff',
-    lineHeight: '1.2',
-    maxWidth: '340px',
-  },
-  leftSubtitle: {
-    fontSize: '17px',
-    color: 'rgba(255,255,255,0.75)',
-    lineHeight: '1.6',
-  },
-  leftFeatures: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
-    marginTop: '8px',
-  },
-  feature: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    color: 'rgba(255,255,255,0.9)',
-    fontSize: '15px',
-  },
-  featureCheck: {
-    width: '24px',
-    height: '24px',
-    borderRadius: '50%',
-    background: 'rgba(255,255,255,0.2)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '12px',
-    fontWeight: '700',
-    flexShrink: 0,
-  },
-  rightPanel: {
-    background: '#fafaf9',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '40px 24px',
-  },
-  formCard: {
-    background: '#ffffff',
-    borderRadius: '24px',
-    padding: '48px 40px',
-    width: '100%',
-    maxWidth: '420px',
-    boxShadow: '0 8px 40px rgba(20,83,45,0.08)',
-    border: '1px solid rgba(20,83,45,0.06)',
-  },
-  logoLink: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    textDecoration: 'none',
-    marginBottom: '32px',
-    fontSize: '18px',
-  },
-  logoText: {
-    fontWeight: '800',
-    background: 'linear-gradient(135deg, #14532d, #22c55e)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
-  },
-  title: {
-    fontSize: '28px',
-    fontWeight: '800',
-    color: '#111827',
-    marginBottom: '6px',
-  },
-  subtitle: {
-    color: '#6b7280',
-    fontSize: '15px',
-    marginBottom: '32px',
-  },
-  form: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px',
-  },
-  field: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-  },
-  label: {
-    fontSize: '14px',
-    fontWeight: '600',
-    color: '#374151',
-  },
-  inputWrapper: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    border: '1.5px solid #e5e7eb',
-    borderRadius: '12px',
-    padding: '0 14px',
-    background: '#f9fafb',
-    transition: 'all 0.2s',
-  },
-  inputIcon: { fontSize: '16px', flexShrink: 0 },
-  input: {
-    flex: 1,
-    border: 'none',
-    background: 'transparent',
-    padding: '13px 0',
-    fontSize: '15px',
-    color: '#111827',
-  },
-  btn: {
-    background: 'linear-gradient(135deg, #16a34a, #22c55e)',
-    color: '#ffffff',
-    padding: '15px',
-    borderRadius: '12px',
-    fontSize: '16px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    border: 'none',
-    boxShadow: '0 4px 16px rgba(22,163,74,0.35)',
-    transition: 'all 0.2s',
-    marginTop: '4px',
-  },
-  btnDisabled: {
-    background: '#e5e7eb',
-    color: '#9ca3af',
-    padding: '15px',
-    borderRadius: '12px',
-    fontSize: '16px',
-    fontWeight: '700',
-    cursor: 'not-allowed',
-    border: 'none',
-    marginTop: '4px',
-  },
-  btnLoading: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '8px',
-  },
-  spinner: { fontSize: '16px', display: 'inline-block' },
-  divider: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    margin: '24px 0',
-  },
-  dividerLine: {
-    flex: 1,
-    height: '1px',
-    background: '#e5e7eb',
-  },
-  dividerText: {
-    fontSize: '13px',
-    color: '#9ca3af',
-    whiteSpace: 'nowrap',
-  },
-  registerLink: {
-    display: 'block',
-    textAlign: 'center',
-    background: '#f0fdf4',
-    color: '#16a34a',
-    padding: '14px',
-    borderRadius: '12px',
-    fontSize: '15px',
-    fontWeight: '700',
-    textDecoration: 'none',
-    border: '1.5px solid #bbf7d0',
-    transition: 'all 0.2s',
-  },
 }
