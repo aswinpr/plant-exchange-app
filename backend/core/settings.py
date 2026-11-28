@@ -11,14 +11,19 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-fallback-key')
 
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv(
-        'ALLOWED_HOSTS',
-        'localhost,127.0.0.1'
-    ).split(',')
-    if host.strip()
-]
+ALLOWED_HOSTS = list(dict.fromkeys(
+    [
+        'localhost',
+        '127.0.0.1',
+        '.railway.app',
+        '.onrender.com',
+        *[
+            host.strip()
+            for host in os.getenv('ALLOWED_HOSTS', '').split(',')
+            if host.strip()
+        ],
+    ]
+))
 
 # Security settings for production
 if not DEBUG:
