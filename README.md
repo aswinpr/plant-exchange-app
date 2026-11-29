@@ -161,6 +161,8 @@ cp .env.example .env
 
 2. Configure at minimum `MONGO_URI`, `AI_SERVICE_URL`, `CORS_ALLOWED_ORIGINS`, and the API credentials used by the features you want to enable.
 
+   Docker Compose points Django at its local MongoDB and AI containers, regardless of `MONGO_URI` or `AI_SERVICE_URL` in `.env`, and configures the frontend API URL and CORS for IPv4 loopback. For this machine, use `127.0.0.1` rather than `localhost` for the frontend; the IPv6 `localhost` route currently hangs.
+
 3. Build and start every service:
 
 ```bash
@@ -171,7 +173,7 @@ docker compose up --build
 
 | Service | URL |
 |---|---|
-| React frontend | http://localhost:5173 |
+| React frontend | http://127.0.0.1:5173 |
 | Django API | http://localhost:8000/api/v1 |
 | Django admin | http://localhost:8000/admin/ |
 | FastAPI | http://localhost:8001 |

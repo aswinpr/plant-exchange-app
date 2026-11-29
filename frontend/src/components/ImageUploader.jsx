@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
-import { uploadAPI } from '../api/upload'
+import { ImagePlus, Loader2, Plus, X } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { uploadAPI } from '../api/upload'
 
 export default function ImageUploader({ onImagesChange, maxImages = 5 }) {
   const [images, setImages] = useState([])
@@ -51,39 +52,36 @@ export default function ImageUploader({ onImagesChange, maxImages = 5 }) {
     onImagesChange(newImages)
   }
 
+  const full = images.length >= maxImages
+  const openPicker = () => !full && !uploading && fileInputRef.current?.click()
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="pe-up">
       {/* Upload zone */}
       <div
-        className={`
-          border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer 
-          transition-all duration-200
-          ${dragging ? 'border-[#16a34a] bg-[#f0fdf4]' : 'border-[#e5e7eb] bg-[#f9fafb]'}
-          ${images.length >= maxImages ? 'opacity-50' : 'opacity-100'}
-        `}
+        className={`pe-drop ${dragging ? 'is-drag' : ''} ${full ? 'is-full' : ''}`}
+        role="button"
+        tabIndex={0}
+        aria-label="Upload photos"
         onDrop={handleDrop}
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => setDragging(false)}
-        onClick={() => images.length < maxImages && fileInputRef.current?.click()}
+        onClick={openPicker}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openPicker())}
       >
         {uploading ? (
-          <div className="flex flex-col items-center gap-3">
-            <div className="text-[32px] inline-block animate-[spin_1s_linear_infinite]">⏳</div>
-            <p className="text-[15px] text-[#6b7280] font-medium">Uploading to cloud...</p>
-          </div>
+          <>
+            <span className="pe-drop__icon"><Loader2 size={24} className="spin" /></span>
+            <p className="pe-drop__title">Uploading your photos…</p>
+          </>
         ) : (
-          <div className="flex flex-col items-center gap-2">
-            <span className="text-[40px] mb-1">📸</span>
-            <p className="text-[15px] font-semibold text-[#374151]">
-              {images.length >= maxImages
-                ? 'Maximum images reached'
-                : 'Drop photos here or click to browse'
-              }
+          <>
+            <span className="pe-drop__icon"><ImagePlus size={24} strokeWidth={1.8} /></span>
+            <p className="pe-drop__title">
+              {full ? 'Maximum photos reached' : dragging ? 'Drop to upload' : 'Drop photos here or click to browse'}
             </p>
-            <p className="text-[13px] text-[#9ca3af]">
-              JPG, PNG, WEBP • Max 5MB each • Up to {maxImages} photos
-            </p>
-          </div>
+            <p className="pe-meta">JPG, PNG or WEBP · up to 5MB each · {maxImages} photos max</p>
+          </>
         )}
       </div>
 
@@ -92,59 +90,39 @@ export default function ImageUploader({ onImagesChange, maxImages = 5 }) {
         type="file"
         accept="image/jpeg,image/png,image/webp"
         multiple
-        onChange={(e) => handleFiles(e.target.files)}
+        onChange={(e) => { handleFiles(e.target.files); e.target.value = '' }}
         className="hidden"
+        style={{ display: 'none' }}
       />
 
       {/* Image previews */}
       {images.length > 0 && (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2.5">
+        <div className="pe-thumbs">
           {images.map((url, i) => (
-            <div key={i} className="relative aspect-square rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.1)]">
-              <img
-                src={url}
-                alt={`Plant ${i + 1}`}
-                className="w-full h-full object-cover"
-              />
-              {i === 0 && (
-                <div className="absolute bottom-1.5 left-1.5 bg-[#16a34a] text-white text-[10px] font-bold px-2 py-0.5 rounded-[50px]">
-                  Main
-                </div>
-              )}
+            <div key={url + i} className="pe-thumb">
+              <img src={url} alt={`Plant ${i + 1}`} />
+              {i === 0 && <span className="pe-thumb__main">Cover</span>}
               <button
                 type="button"
+                className="pe-thumb__x"
                 onClick={() => removeImage(i)}
-                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white border-none cursor-pointer text-[11px] flex items-center justify-center font-bold hover:bg-black/80 transition-colors"
+                aria-label={`Remove photo ${i + 1}`}
               >
-                ✕
+                <X size={14} strokeWidth={2.6} />
               </button>
             </div>
           ))}
 
-          {/* Add more slot */}
-          {images.length < maxImages && (
-            <div
-              className="aspect-square rounded-xl border-2 border-dashed border-[#e5e7eb] flex flex-col items-center justify-center cursor-pointer gap-1 bg-[#f9fafb] transition-all duration-200 hover:bg-[#f3f4f6]"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <span className="text-2xl text-[#9ca3af]">+</span>
-              <span className="text-[11px] text-[#9ca3af] font-medium">Add more</span>
-            </div>
+          {!full && (
+            <button type="button" className="pe-add" onClick={openPicker}>
+              <Plus size={22} strokeWidth={1.8} />
+              Add more
+            </button>
           )}
         </div>
       )}
 
-      {/* Count indicator */}
-      <p className="text-[13px] text-[#9ca3af] text-right">
-        {images.length}/{maxImages} photos added
-      </p>
-
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
+      <p className="pe-up__count">{images.length}/{maxImages} photos added</p>
     </div>
   )
 }

@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Plus, LogOut, ArrowUpRight, User } from 'lucide-react'
+import toast from 'react-hot-toast'
 import useAuthStore from '../store/authStore'
 import { useWindowSize } from '../hooks/useWindowSize'
-import toast from 'react-hot-toast'
 import logoImg from '../assets/logo_project-1.png'
 
 export default function Navbar() {
@@ -11,17 +12,31 @@ export default function Navbar() {
   const location = useLocation()
   const { isMobile } = useWindowSize()
   const [scrolled, setScrolled] = useState(false)
+  const [hidden, setHidden] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const linksRef = useRef(null)
+  const [pill, setPill] = useState({ x: 0, w: 0, on: false })
 
+  // condense after 24px; hide on scroll-down, return on scroll-up
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20)
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 24)
+      setHidden(y > last && y > 400 && y - last > 6)
+      last = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // let sticky elements (filter bar) follow the navbar
   useEffect(() => {
-    setMenuOpen(false)
-  }, [location.pathname])
+    document.documentElement.dataset.navHidden = String(hidden && !menuOpen)
+    return () => { delete document.documentElement.dataset.navHidden }
+  }, [hidden, menuOpen])
+
+  useEffect(() => { setMenuOpen(false) }, [location.pathname])
 
   // lock body scroll when menu open
   useEffect(() => {
@@ -48,235 +63,136 @@ export default function Navbar() {
     ] : []),
   ]
 
+  // sliding active pill
+  useLayoutEffect(() => {
+    const move = () => {
+      const a = linksRef.current?.querySelector('[aria-current="page"]')
+      setPill(a ? { x: a.offsetLeft, w: a.offsetWidth, on: true } : { x: 0, w: 0, on: false })
+    }
+    move()
+    window.addEventListener('resize', move)
+    return () => window.removeEventListener('resize', move)
+  }, [location.pathname, isAuthenticated, isMobile])
+
+  const initial = user?.username?.[0]?.toUpperCase()
+  const avatar = user?.profile_image
+    ? <img src={user.profile_image} alt="Profile" />
+    : initial
+
   return (
     <>
-      <nav className={`
-        fixed top-0 left-0 right-0 z-[1000] 
-        transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
-        border-b border-[rgba(20,83,45,0.06)]
-        ${scrolled || menuOpen 
-          ? 'bg-white/97' 
-          : 'bg-white/85'
-        }
-        ${scrolled ? 'shadow-[0_4px_24px_rgba(20,83,45,0.08)]' : 'shadow-[0_1px_0_rgba(20,83,45,0.06)]'}
-        backdrop-blur-[16px]
-        [@supports(backdrop-filter:blur(16px))]:backdrop-blur-[16px]
-      `}>
-        <div className="max-w-[1280px] mx-auto px-5 h-[68px] flex items-center justify-between gap-6">
+      <header className={`pe-nav ${scrolled || menuOpen ? 'is-scrolled' : ''} ${hidden && !menuOpen ? 'is-hidden' : ''}`}>
+        <nav className="pe-nav__bar" aria-label="Main">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 no-underline flex-shrink-0">
-            <img src={logoImg} alt="PlantXchange" className="h-10 w-auto inline-block" />
-            <span className="text-[18px] font-extrabold bg-gradient-to-br from-[#14532d] to-[#22c55e] bg-clip-text text-transparent">
-              PlantXchange
-            </span>
+          <Link to="/" className="pe-logo" aria-label="PlantXchange home">
+            <img src={logoImg} alt="" />
+            PlantXchange
           </Link>
 
-          {/* Desktop nav links */}
+          {/* Desktop links */}
           {!isMobile && (
-            <div className="flex items-center gap-1 flex-1 justify-center">
-              {navLinks.map(link => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  className={`
-                    px-3 py-[7px] rounded-lg text-[14px] font-semibold no-underline 
-                    transition-all duration-200
-                    ${isActive(link.to) 
-                      ? 'text-[#16a34a] bg-[#f0fdf4]' 
-                      : 'text-[#374151] bg-transparent'
-                    }
-                  `}
-                >
+            <div className="pe-nav__links" ref={linksRef}>
+              <span
+                className="pe-nav__pill"
+                style={{ transform: `translateX(${pill.x}px)`, width: pill.w, opacity: pill.on ? 1 : 0 }}
+              />
+              {navLinks.map((link) => (
+                <Link key={link.to} to={link.to} aria-current={isActive(link.to) ? 'page' : undefined}>
                   {link.label}
                 </Link>
               ))}
             </div>
           )}
 
-          {/* Desktop auth buttons */}
+          {/* Desktop auth */}
           {!isMobile && (
-            <div className="flex items-center gap-2.5 flex-shrink-0">
+            <div className="pe-nav__actions">
               {isAuthenticated ? (
                 <>
-                  <Link 
-                    to="/create-post" 
-                    className="flex items-center gap-1 bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white px-4 py-2 rounded-[50px] text-[13px] font-bold no-underline shadow-[0_4px_12px_rgba(22,163,74,0.3)]"
-                  >
-                    + New Post
+                  <Link to="/create-post" className="pe-btn pe-btn--lime pe-btn--sm">
+                    <Plus size={16} strokeWidth={2.4} /> New post
                   </Link>
-                  <Link 
-                    to="/profile" 
-                    className="w-9 h-9 rounded-full bg-gradient-to-br from-[#14532d] to-[#16a34a] text-white text-[14px] font-extrabold flex items-center justify-center no-underline shadow-[0_2px_8px_rgba(20,83,45,0.3)] overflow-hidden flex-shrink-0"
-                  >
-                    {user?.profile_image ? (
-                      <img
-                        src={user.profile_image}
-                        alt="Profile"
-                        className="w-full h-full object-cover rounded-full"
-                      />
-                    ) : (
-                      user?.username?.[0]?.toUpperCase()
-                    )}
-                  </Link>
-                  <button 
-                    onClick={handleLogout} 
-                    className="bg-transparent text-[#9ca3af] text-[13px] font-semibold cursor-pointer px-2.5 py-1.5 rounded-md border-none"
-                  >
-                    Logout
+                  <Link to="/profile" className="pe-avatar" aria-label="Your profile">{avatar}</Link>
+                  <button className="pe-icon-btn" aria-label="Log out" title="Log out" onClick={handleLogout}>
+                    <LogOut size={17} />
                   </button>
                 </>
               ) : (
                 <>
-                  <Link to="/login" className="text-[#374151] text-[14px] font-semibold no-underline px-3.5 py-2 rounded-lg">
-                    Login
-                  </Link>
-                  <Link 
-                    to="/register" 
-                    className="bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white px-[18px] py-2 rounded-[50px] text-[13px] font-bold no-underline shadow-[0_4px_12px_rgba(22,163,74,0.3)]"
-                  >
-                    Get Started
+                  <Link to="/login" className="pe-btn pe-btn--ghost pe-btn--sm">Login</Link>
+                  <Link to="/register" className="pe-btn pe-btn--sm">
+                    Get started <ArrowUpRight className="pe-btn__icon" size={16} />
                   </Link>
                 </>
               )}
             </div>
           )}
 
-          {/* Mobile hamburger */}
+          {/* Mobile controls */}
           {isMobile && (
-            <div className="flex items-center gap-2.5">
+            <div className="pe-nav__actions">
               {isAuthenticated && (
-                <Link 
-                  to="/create-post" 
-                  className="w-9 h-9 rounded-full bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white text-[22px] font-bold flex items-center justify-center no-underline shadow-[0_4px_12px_rgba(22,163,74,0.3)] leading-none"
-                >
-                  +
+                <Link to="/create-post" className="pe-icon-btn pe-icon-btn--lime" aria-label="New post">
+                  <Plus size={20} strokeWidth={2.4} />
                 </Link>
               )}
               <button
+                className={`pe-burger ${menuOpen ? 'is-open' : ''}`}
                 onClick={() => setMenuOpen(!menuOpen)}
-                className="w-10 h-10 rounded-[10px] bg-[#f3f4f6] border-none cursor-pointer flex flex-col items-center justify-center gap-[5px] p-2"
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={menuOpen}
               >
-                <div className={`
-                  w-5 h-[2px] bg-[#374151] rounded-[2px] 
-                  transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
-                  origin-center
-                  ${menuOpen ? 'rotate-45 translate-y-[5px]' : ''}
-                `} />
-                <div className={`
-                  w-5 h-[2px] bg-[#374151] rounded-[2px] 
-                  transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
-                  origin-center
-                  ${menuOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'}
-                `} />
-                <div className={`
-                  w-5 h-[2px] bg-[#374151] rounded-[2px] 
-                  transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
-                  origin-center
-                  ${menuOpen ? '-rotate-45 -translate-y-[5px]' : ''}
-                `} />
+                <i /><i />
               </button>
             </div>
           )}
-        </div>
-      </nav>
+        </nav>
+      </header>
 
       {/* Mobile menu overlay */}
       {isMobile && menuOpen && (
-        <div className="fixed top-[68px] left-0 right-0 bottom-0 bg-white z-[999] overflow-y-auto flex flex-col p-4 gap-2 animate-[fadeIn_0.2s_ease_forwards]">
-          {/* User info */}
+        <div className="pe-menu">
           {isAuthenticated && (
-            <div className="flex items-center gap-3 p-4 bg-[#f0fdf4] rounded-2xl mb-2 border border-[#bbf7d0]">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#14532d] to-[#22c55e] text-white text-[18px] font-extrabold flex items-center justify-center flex-shrink-0 overflow-hidden">
-                {user?.profile_image ? (
-                  <img src={user.profile_image} alt="" className="w-full h-full object-cover rounded-full" />
-                ) : (
-                  user?.username?.[0]?.toUpperCase()
-                )}
-              </div>
-              <div>
-                <p className="text-[15px] font-bold text-[#111827]">
-                  {user?.full_name || user?.username}
-                </p>
-                <p className="text-[13px] text-[#6b7280]">{user?.email}</p>
-              </div>
-            </div>
+            <Link to="/profile" className="pe-menu__user" style={{ '--i': 0 }}>
+              <span className="pe-avatar pe-avatar--lg">{avatar || <User size={20} />}</span>
+              <span>
+                <strong>{user?.full_name || user?.username}</strong>
+                <small>{user?.email}</small>
+              </span>
+            </Link>
           )}
 
-          {/* Nav links */}
-          <div className="flex flex-col gap-1 flex-1">
+          <div className="pe-menu__links">
             {navLinks.map((link, i) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className={`
-                  flex items-center gap-3.5 px-4 py-3.5 rounded-xl no-underline text-[16px] font-semibold 
-                  transition-all duration-200
-                  ${isActive(link.to) 
-                    ? 'bg-[#f0fdf4] text-[#16a34a]' 
-                    : 'bg-transparent text-[#111827]'
-                  }
-                  opacity-0 animate-[slideIn_0.3s_cubic-bezier(0.16,1,0.3,1)_forwards]
-                `}
-                style={{ animationDelay: `${i * 0.05}s` }}
+                className={isActive(link.to) ? 'is-active' : ''}
+                style={{ '--i': i + 1 }}
               >
-                <span className="flex-1">{link.label}</span>
-                {isActive(link.to) && (
-                  <span className="text-[#16a34a] text-[10px]">●</span>
-                )}
+                {link.label}
+                <ArrowUpRight size={22} />
               </Link>
             ))}
           </div>
 
-          {/* Auth actions */}
-          <div className="flex flex-col gap-2.5 pt-4 border-t border-[#f3f4f6] mt-2">
+          <div className="pe-menu__actions" style={{ '--i': navLinks.length + 1 }}>
             {isAuthenticated ? (
-              <>
-                <Link 
-                  to="/profile" 
-                  className="block text-center bg-[#f0fdf4] text-[#16a34a] py-3.5 rounded-xl text-[15px] font-bold no-underline border-[1.5px] border-[#bbf7d0]"
-                >
-                  View Profile
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="bg-[#fee2e2] text-[#ef4444] py-3.5 rounded-xl text-[15px] font-bold cursor-pointer border-none"
-                >
-                  Logout
-                </button>
-              </>
+              <button className="pe-btn pe-btn--danger" onClick={handleLogout}>
+                <LogOut size={16} /> Logout
+              </button>
             ) : (
               <>
-                <Link 
-                  to="/login" 
-                  className="block text-center bg-[#f3f4f6] text-[#374151] py-3.5 rounded-xl text-[15px] font-bold no-underline"
-                >
-                  Login
-                </Link>
-                <Link 
-                  to="/register" 
-                  className="block text-center bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white py-3.5 rounded-xl text-[15px] font-bold no-underline shadow-[0_4px_12px_rgba(22,163,74,0.3)]"
-                >
-                  Get Started Free
-                </Link>
+                <Link to="/login" className="pe-btn pe-btn--ghost">Login</Link>
+                <Link to="/register" className="pe-btn pe-btn--lime">Get started free</Link>
               </>
             )}
           </div>
         </div>
       )}
 
-      {/* Spacer */}
-      <div className="h-[68px]" />
-
-      <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes slideIn {
-          from { opacity: 0; transform: translateX(-16px); }
-          to { opacity: 1; transform: translateX(0); }
-        }
-      `}</style>
+      {/* Spacer for inner pages. Home has a full-bleed hero that sits under the floating bar. */}
+      {location.pathname !== '/' && <div className="pe-nav-spacer" />}
     </>
   )
 }
