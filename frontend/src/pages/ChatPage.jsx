@@ -124,14 +124,51 @@ export default function ChatPage() {
   const getOtherParticipant = (conv) =>
     conv.participants.find(p => p.id !== user?.id)
 
-  const formatTime = (ts) =>
-    new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const getIstDate = (ts) => {
+    if (!ts) return null
+
+    const value = typeof ts === 'string' &&
+      !/([zZ]|[+-]\d{2}:?\d{2})$/.test(ts)
+      ? `${ts}Z`
+      : ts
+    const date = new Date(value)
+
+    return Number.isNaN(date.getTime()) ? null : date
+  }
+
+  const getIstDateKey = (ts) => {
+    const date = getIstDate(ts)
+    if (!date) return ''
+
+    return date.toLocaleDateString('en-CA', {
+      timeZone: 'Asia/Kolkata',
+    })
+  }
+
+  const formatTime = (ts) => {
+    const date = getIstDate(ts)
+    if (!date) return ''
+
+    return date.toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }) + ' IST'
+  }
 
   const formatDate = (ts) => {
-    const d = new Date(ts)
+    const d = getIstDate(ts)
+    if (!d) return ''
+
     const today = new Date()
-    if (d.toDateString() === today.toDateString()) return 'Today'
-    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+    if (getIstDateKey(d) === getIstDateKey(today)) return 'Today'
+    return d.toLocaleDateString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
   }
 
   if (loading) return (
@@ -281,8 +318,8 @@ export default function ChatPage() {
 
                       const showDate =
                         idx === 0 ||
-                        new Date(messages[idx - 1]?.created_at).toDateString() !==
-                          new Date(msg.created_at).toDateString()
+                        getIstDateKey(messages[idx - 1]?.created_at) !==
+                          getIstDateKey(msg.created_at)
 
                       return (
                         <div key={msg.id || idx}>
