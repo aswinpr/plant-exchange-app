@@ -36,6 +36,7 @@ class Post(Document):
     # ── Status ────────────────────────────────────
     is_available = BooleanField(default=True)
     views_count = IntField(default=0)
+    viewed_by = ListField(StringField(), default=list)
 
     # ── Timestamps ────────────────────────────────
     created_at = DateTimeField(default=datetime.utcnow)

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { createElement, useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
   Gift, Repeat, Tag, Eye, CalendarDays, Leaf, MapPin, IndianRupee, MessageCircle,
@@ -23,18 +23,68 @@ export default function PostDetailPage() {
   const navigate = useNavigate()
   const { user, isAuthenticated } = useAuthStore()
   const [post, setPost] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loadedPostId, setLoadedPostId] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [contacting, setContacting] = useState(false)
   const parallaxRef = useParallax()
+  const detailRequestRef = useRef(null)
+  const loading = loadedPostId !== id
 
   useEffect(() => {
     window.scrollTo(0, 0)
-    postsAPI.detail(id)
-      .then(res => setPost(res.data))
-      .catch(() => toast.error('Post not found'))
-      .finally(() => setLoading(false))
-  }, [id])
+
+    let active = true
+    let request = detailRequestRef.current
+    if (
+      !request ||
+      request.id !== id ||
+      request.isAuthenticated !== isAuthenticated
+    ) {
+      const promise = postsAPI.detail(id)
+        .then(async res => {
+          if (!isAuthenticated) {
+            return { post: res.data, viewCountError: false }
+          }
+
+          try {
+            const view = await postsAPI.recordView(id)
+            return {
+              post: { ...res.data, views_count: view.data.views_count },
+              viewCountError: false,
+            }
+          } catch {
+            return { post: res.data, viewCountError: true }
+          }
+        })
+      request = { id, isAuthenticated, promise }
+      detailRequestRef.current = request
+    }
+
+    request.promise
+      .then(result => {
+        if (active) {
+          if (result.viewCountError) toast.error('Failed to update view count')
+          setPost(result.post)
+          setLoadedPostId(id)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          toast.error('Post not found')
+          setPost(null)
+          setLoadedPostId(id)
+        }
+      })
+      .finally(() => {
+        if (detailRequestRef.current === request) {
+          detailRequestRef.current = null
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [id, isAuthenticated])
 
   const handleContact = async () => {
     setContacting(true)
@@ -147,7 +197,7 @@ export default function PostDetailPage() {
           <dl className="pe-facts">
             {facts.map(({ Icon, label, value }) => (
               <div className="pe-fact" key={label}>
-                <dt><span><Icon size={16} strokeWidth={2} /></span>{label}</dt>
+                <dt><span>{createElement(Icon, { size: 16, strokeWidth: 2 })}</span>{label}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
