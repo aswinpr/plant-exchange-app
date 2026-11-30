@@ -169,6 +169,11 @@ cp .env.example .env
 docker compose up --build
 ```
 
+The frontend and backend source directories are mounted into their containers.
+Vite uses polling for reliable change detection on Docker Desktop, and Django's
+ASGI-aware `runserver` reloads the backend when Python files change. Source
+changes apply automatically without rebuilding the images.
+
 4. Open the application:
 
 | Service | URL |
@@ -193,9 +198,18 @@ docker compose down -v
 
 ## Local Development Without Docker
 
+If needed, copy `.env.example` to `.env` at the repository root. Its default
+MongoDB, Redis, and AI service URLs target services running on your machine.
+Docker Compose overrides those URLs with container service names, so you can
+use the same `.env` file for either workflow.
+
+Stop the Docker stack before starting the local frontend/backend; both modes
+use the same ports.
+
 ### 1. MongoDB and Redis
 
-Start MongoDB and Redis locally. Redis must be reachable at `REDIS_URL`, and MongoDB must be reachable at `MONGO_URI`.
+Start MongoDB, Redis, and the AI service locally. The URLs in `.env` should
+point to `localhost` for these services.
 
 ### 2. Django backend
 
