@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { createElement, useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
   Gift, Repeat, Tag, Eye, CalendarDays, Leaf, MapPin, IndianRupee, MessageCircle,
@@ -23,18 +23,69 @@ export default function PostDetailPage() {
   const navigate = useNavigate()
   const { user, isAuthenticated } = useAuthStore()
   const [post, setPost] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loadedPostId, setLoadedPostId] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [contacting, setContacting] = useState(false)
+  const [updatingLocation, setUpdatingLocation] = useState(false)
   const parallaxRef = useParallax()
+  const detailRequestRef = useRef(null)
+  const loading = loadedPostId !== id
 
   useEffect(() => {
     window.scrollTo(0, 0)
-    postsAPI.detail(id)
-      .then(res => setPost(res.data))
-      .catch(() => toast.error('Post not found'))
-      .finally(() => setLoading(false))
-  }, [id])
+
+    let active = true
+    let request = detailRequestRef.current
+    if (
+      !request ||
+      request.id !== id ||
+      request.isAuthenticated !== isAuthenticated
+    ) {
+      const promise = postsAPI.detail(id)
+        .then(async res => {
+          if (!isAuthenticated) {
+            return { post: res.data, viewCountError: false }
+          }
+
+          try {
+            const view = await postsAPI.recordView(id)
+            return {
+              post: { ...res.data, views_count: view.data.views_count },
+              viewCountError: false,
+            }
+          } catch {
+            return { post: res.data, viewCountError: true }
+          }
+        })
+      request = { id, isAuthenticated, promise }
+      detailRequestRef.current = request
+    }
+
+    request.promise
+      .then(result => {
+        if (active) {
+          if (result.viewCountError) toast.error('Failed to update view count')
+          setPost(result.post)
+          setLoadedPostId(id)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          toast.error('Post not found')
+          setPost(null)
+          setLoadedPostId(id)
+        }
+      })
+      .finally(() => {
+        if (detailRequestRef.current === request) {
+          detailRequestRef.current = null
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [id, isAuthenticated])
 
   const handleContact = async () => {
     setContacting(true)
@@ -47,6 +98,42 @@ export default function PostDetailPage() {
     } finally {
       setContacting(false)
     }
+  }
+
+  const handleUpdateLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error('Location detection is not supported by this browser')
+      return
+    }
+
+    setUpdatingLocation(true)
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const res = await postsAPI.update(id, {
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+          })
+          setPost(res.data)
+          toast.success('Listing location updated for Nearby')
+        } catch {
+          toast.error('Failed to update listing location')
+        } finally {
+          setUpdatingLocation(false)
+        }
+      },
+      (error) => {
+        toast.error(
+          error.code === error.PERMISSION_DENIED
+            ? 'Location access is blocked. Allow it in your browser settings and try again.'
+            : error.code === error.TIMEOUT
+              ? 'Location detection timed out. Please try again.'
+              : 'Your location could not be detected. Please try again.'
+        )
+        setUpdatingLocation(false)
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+    )
   }
 
   const handleDelete = async () => {
@@ -89,6 +176,10 @@ export default function PostDetailPage() {
   )
 
   const isOwner = user?.id === post.owner?.id
+  const hasCoordinates =
+    Number.isFinite(post.latitude) &&
+    Number.isFinite(post.longitude) &&
+    (post.latitude !== 0 || post.longitude !== 0)
   const config = EXCHANGE_CONFIG[post.exchange_type] || EXCHANGE_CONFIG.free
   const exKey = EXCHANGE_CONFIG[post.exchange_type] ? post.exchange_type : 'free'
   const location = [post.city, post.state].filter(Boolean).join(', ')
@@ -147,7 +238,7 @@ export default function PostDetailPage() {
           <dl className="pe-facts">
             {facts.map(({ Icon, label, value }) => (
               <div className="pe-fact" key={label}>
-                <dt><span><Icon size={16} strokeWidth={2} /></span>{label}</dt>
+                <dt><span>{createElement(Icon, { size: 16, strokeWidth: 2 })}</span>{label}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
@@ -182,6 +273,22 @@ export default function PostDetailPage() {
             {isOwner && (
               <>
                 <div className="pe-yours"><BadgeCheck size={18} /> This is your listing</div>
+                {!hasCoordinates && (
+                  <>
+                    <p className="pe-meta">
+                      This listing has no coordinates and won’t appear in Nearby yet.
+                    </p>
+                    <button
+                      onClick={handleUpdateLocation}
+                      disabled={updatingLocation}
+                      className="pe-btn pe-btn--ghost"
+                    >
+                      {updatingLocation
+                        ? <><Loader2 size={16} className="spin" /> Updating location…</>
+                        : <><MapPin size={16} /> Add location for Nearby</>}
+                    </button>
+                  </>
+                )}
                 <button onClick={handleDelete} disabled={deleting} className="pe-btn pe-btn--danger">
                   {deleting ? <><Loader2 size={16} className="spin" /> Deleting…</> : <><Trash2 size={16} /> Delete post</>}
                 </button>

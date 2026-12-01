@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { createElement, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  PenLine, MapPin, Map, IndianRupee, Gift, Repeat, Tag, Check, ArrowRight, ArrowLeft, Loader2, Eye,
+  PenLine, MapPin, Map, IndianRupee, Gift, Repeat, Tag, Check, ArrowRight, ArrowLeft,
+  Loader2, Eye, LocateFixed,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { postsAPI } from '../api/posts'
@@ -58,12 +59,14 @@ function ListingPreview({ form }) {
 export default function CreatePostPage() {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
+  const [locating, setLocating] = useState(false)
+  const [locationError, setLocationError] = useState('')
   const parallaxRef = useParallax()
 
   const [form, setForm] = useState({
     title: '', description: '', plant_type: '',
     exchange_type: 'free', price: '', city: '', state: '',
-    images: [],
+    images: [], latitude: null, longitude: null,
   })
   const [step, setStep] = useState(1)
 
@@ -71,11 +74,47 @@ export default function CreatePostPage() {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
+  const handleUseLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError('Location detection is not supported by this browser.')
+      return
+    }
+
+    setLocating(true)
+    setLocationError('')
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setForm(prev => ({
+          ...prev,
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+        }))
+        setLocating(false)
+      },
+      (error) => {
+        setLocationError(
+          error.code === error.PERMISSION_DENIED
+            ? 'Location access is blocked. Allow it in your browser settings and try again.'
+            : error.code === error.TIMEOUT
+              ? 'Location detection timed out. Please try again.'
+              : 'Your location could not be detected. Please try again.'
+        )
+        setLocating(false)
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+    )
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
     try {
-      const data = { ...form, price: form.price ? parseFloat(form.price) : 0 }
+      const data = {
+        ...form,
+        price: form.price ? parseFloat(form.price) : 0,
+        latitude: form.latitude ?? 0,
+        longitude: form.longitude ?? 0,
+      }
       const res = await postsAPI.create(data)
       toast.success('Plant listed successfully!')
       navigate(`/posts/${res.data.id}`)
@@ -212,7 +251,7 @@ export default function CreatePostPage() {
                       className="pe-xopt"
                       onClick={() => setForm({ ...form, exchange_type: value })}
                     >
-                      <span className="pe-xopt__ic"><Icon size={22} strokeWidth={1.9} /></span>
+                      <span className="pe-xopt__ic">{createElement(Icon, { size: 22, strokeWidth: 1.9 })}</span>
                       <span>
                         <strong>{label}</strong>
                         <small>{desc}</small>
@@ -254,6 +293,35 @@ export default function CreatePostPage() {
                 <div>
                   <h2 className="pe-h2">Where are you located?</h2>
                   <p className="pe-lead" style={{ fontSize: 16, marginTop: 10 }}>Help nearby plant lovers find your listing.</p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-[#e5e7eb] bg-white p-4">
+                  <div>
+                    <p className="text-sm font-semibold text-[#111827]">
+                      {form.latitude != null && form.longitude != null
+                        ? 'Location added for Nearby search'
+                        : 'Add a location for Nearby search'}
+                    </p>
+                    <p className="mt-1 text-xs text-[#6b7280]">
+                      City and state help identify your area; add coordinates so this post appears in Nearby.
+                    </p>
+                    {locationError && (
+                      <p role="alert" className="mt-2 text-xs text-red-700">
+                        {locationError}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleUseLocation}
+                    disabled={locating}
+                    aria-busy={locating}
+                    className="pe-btn pe-btn--ghost whitespace-nowrap"
+                  >
+                    {locating
+                      ? <><Loader2 size={16} className="spin" /> Detecting...</>
+                      : <><LocateFixed size={16} /> {form.latitude != null ? 'Update location' : 'Use current location'}</>}
+                  </button>
                 </div>
 
                 <div className="pe-two">

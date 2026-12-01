@@ -1,60 +1,135 @@
-import { useState } from 'react'
-import { locationAPI } from '../api/location'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import PostCard from '../components/PostCard'
+import { Loader2, LocateFixed, MapPin, Map, Save, SearchX, Plus, RotateCw } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { locationAPI } from '../api/location'
+import PostCard from '../components/PostCard'
+import AuthField from '../components/AuthField'
+import { Frond } from '../components/BotanicalArt'
 import useAuthStore from '../store/authStore'
+import { useParallax } from '../hooks/useMotion'
+
+// Stable pseudo-angle per post so dots keep their place between renders.
+// Only the distance is real data; direction is not known, so it is not meaningful.
+const angleFor = (id) => {
+  let h = 0
+  for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return ((h % 360) * Math.PI) / 180
+}
+
+function Radar({ radius, scanning, located, posts }) {
+  return (
+    <div className={`pe-radar ${located ? 'is-located' : ''} ${scanning ? 'is-scanning' : ''}`} aria-hidden={posts.length === 0}>
+      <div className="pe-radar__sweep" />
+      <svg viewBox="0 0 100 100" className="pe-radar__rings">
+        {[46, 34.5, 23, 11.5].map((r) => <circle key={r} cx="50" cy="50" r={r} />)}
+        <path d="M50 4v92M4 50h92" />
+      </svg>
+      <span className="pe-radar__label pe-radar__label--outer">{radius} km</span>
+      <span className="pe-radar__label pe-radar__label--inner">{Math.round(radius / 2)} km</span>
+
+      {located && posts.map((p) => {
+        const d = Math.min(Number(p.distance_km) || 0, radius)
+        const r = (d / radius) * 46
+        const a = angleFor(p.id)
+        return (
+          <Link
+            key={p.id}
+            to={`/posts/${p.id}`}
+            className="pe-radar__dot"
+            style={{ left: `${50 + r * Math.cos(a)}%`, top: `${50 + r * Math.sin(a)}%` }}
+            aria-label={`${p.title}, ${Number(p.distance_km).toFixed(1)} km away`}
+            title={`${p.title} · ${Number(p.distance_km).toFixed(1)} km`}
+          />
+        )
+      })}
+
+      <span className="pe-radar__you"><LocateFixed size={18} strokeWidth={2.2} /></span>
+    </div>
+  )
+}
 
 export default function NearbyPage() {
   const { isAuthenticated } = useAuthStore()
   const [nearby, setNearby] = useState([])
   const [loading, setLoading] = useState(false)
   const [locating, setLocating] = useState(false)
+  const [savingLocation, setSavingLocation] = useState(false)
   const [radius, setRadius] = useState(50)
   const [coords, setCoords] = useState(null)
   const [city, setCity] = useState('')
   const [state, setState] = useState('')
+  const [locationError, setLocationError] = useState('')
+  const [searchError, setSearchError] = useState('')
+  const radiusTimer = useRef(null)
+  const requestId = useRef(0)
+  const parallaxRef = useParallax()
+
+  useEffect(() => () => {
+    clearTimeout(radiusTimer.current)
+    requestId.current += 1
+  }, [])
+
+  const fetchNearby = async (lat, lon, searchRadius) => {
+    const activeRequest = ++requestId.current
+    setLoading(true)
+    setSearchError('')
+
+    try {
+      const res = await locationAPI.nearby({
+        lat,
+        lon,
+        radius: searchRadius,
+      })
+      if (activeRequest === requestId.current) {
+        setNearby(res.data.results)
+      }
+    } catch {
+      if (activeRequest === requestId.current) {
+        setSearchError('Could not load nearby plants. Please try again.')
+      }
+    } finally {
+      if (activeRequest === requestId.current) {
+        setLoading(false)
+      }
+    }
+  }
 
   const handleGetLocation = () => {
     if (!navigator.geolocation) {
-      toast.error('Geolocation not supported by your browser')
+      setLocationError('Location detection is not supported by this browser.')
       return
     }
+
+    clearTimeout(radiusTimer.current)
+    requestId.current += 1
+    setLoading(false)
+    setLocationError('')
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude, longitude } = pos.coords
         setCoords({ latitude, longitude })
         setLocating(false)
-        toast.success('Location detected!')
         fetchNearby(latitude, longitude, radius)
       },
-      () => {
-        toast.error('Could not get your location')
+      (error) => {
+        setLocationError(
+          error.code === error.PERMISSION_DENIED
+            ? 'Location access is blocked. Allow it in your browser settings and try again.'
+            : error.code === error.TIMEOUT
+              ? 'Location detection timed out. Please try again.'
+              : 'Your location could not be detected. Please try again.'
+        )
         setLocating(false)
-      }
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
     )
-  }
-
-  const fetchNearby = async (lat, lon, r) => {
-    setLoading(true)
-    try {
-      const res = await locationAPI.nearby({
-        lat, lon, radius: r
-      })
-      setNearby(res.data.results)
-      if (res.data.results.length === 0) {
-        toast('No plants found nearby. Try increasing the radius.', { icon: '🌱' })
-      }
-    } catch {
-      toast.error('Failed to fetch nearby posts')
-    } finally {
-      setLoading(false)
-    }
   }
 
   const handleSaveLocation = async () => {
     if (!coords) return
+    setSavingLocation(true)
     try {
       await locationAPI.update({
         latitude: coords.latitude,
@@ -66,138 +141,156 @@ export default function NearbyPage() {
       toast.success('Location saved to your profile!')
     } catch {
       toast.error('Failed to save location')
+    } finally {
+      setSavingLocation(false)
     }
   }
 
   const handleRadiusChange = (newRadius) => {
     setRadius(newRadius)
-    if (coords) {
-      fetchNearby(coords.latitude, coords.longitude, newRadius)
-    }
+    if (!coords) return
+
+    clearTimeout(radiusTimer.current)
+    requestId.current += 1
+    setLoading(true)
+    radiusTimer.current = setTimeout(
+      () => fetchNearby(coords.latitude, coords.longitude, newRadius),
+      350
+    )
   }
 
-  return (
-    <div className="min-h-screen bg-[#f0fdf4] py-10 px-6">
-      <div className="max-w-[1200px] mx-auto">
-        <h1 className="text-[32px] font-extrabold text-[#111827] mb-2">
-          Plants Near You
-        </h1>
-        <p className="text-[#6b7280] mb-8">
-          Find plants available for exchange in your area
-        </p>
+  const pct = ((radius - 10) / 190) * 100
 
-        {/* Location card */}
-        <div className="bg-white rounded-2xl p-6 shadow-[0_1px_3px_rgba(0,0,0,0.1)] mb-8">
-          <div className="flex justify-between items-center mb-5 flex-wrap gap-4">
-            <div>
-              <h3 className="text-base font-bold text-[#111827] mb-1">
-                Your Location
-              </h3>
-              {coords ? (
-                <p className="text-[14px] text-[#16a34a] font-medium">
-                  {coords.latitude.toFixed(4)}, {coords.longitude.toFixed(4)}
-                </p>
-              ) : (
-                <p className="text-[14px] text-[#9ca3af]">
-                  Click the button to detect your location
-                </p>
-              )}
-            </div>
-            <button
-              onClick={handleGetLocation}
-              disabled={locating}
-              className={`
-                px-5 py-3 rounded-lg text-[14px] font-semibold border-none
-                transition-all duration-200
-                ${locating 
-                  ? 'bg-[#9ca3af] text-white cursor-not-allowed' 
-                  : 'bg-[#16a34a] text-white cursor-pointer hover:bg-[#15803d] shadow-[0_4px_12px_rgba(22,163,74,0.3)] hover:shadow-[0_6px_16px_rgba(22,163,74,0.4)]'
-                }
-              `}
-            >
-              {locating ? 'Detecting...' : '🎯 Detect Location'}
-            </button>
+  return (
+    <div className="pe-nearby" ref={parallaxRef}>
+      <div className="pe-layer pe-layer--far" style={{ '--d': 0.12, right: '-6%', top: '-4%', width: 'min(36vw,460px)', color: 'var(--moss-200)', opacity: 0.7 }}>
+        <Frond n={22} />
+      </div>
+
+      <header className="pe-nearby__head fade-up">
+        <h1 className="pe-h1">Plants near you</h1>
+        <p className="pe-lead" style={{ marginTop: 14 }}>Find plants available for exchange in your area.</p>
+      </header>
+
+      {/* Location panel */}
+      <section className="pe-nearby__panel pe-panel-dark fade-up stagger-1" aria-label="Your location">
+        <Radar radius={radius} scanning={locating || loading} located={Boolean(coords)} posts={nearby} />
+
+        <div className="pe-nearby__controls">
+          <div>
+            <h2 className="pe-h3" style={{ color: 'var(--chalk)' }}>Your location</h2>
+            {coords ? (
+              <p className="pe-nearby__status is-on"><MapPin size={15} aria-hidden="true" /> Using your current location</p>
+            ) : (
+              <p className="pe-nearby__status">Use your location to find plant listings nearby.</p>
+            )}
           </div>
 
+          <button
+            onClick={handleGetLocation}
+            disabled={locating}
+            aria-busy={locating}
+            className="pe-btn pe-btn--lime"
+            style={{ alignSelf: 'flex-start' }}
+          >
+            {locating
+              ? <><Loader2 size={17} className="spin" /> Detecting…</>
+              : <><LocateFixed size={17} /> {coords ? 'Update location' : 'Use my location'}</>}
+          </button>
+
+          {locationError && <p role="alert" className="pe-nearby__error">{locationError}</p>}
+
           {/* Radius slider */}
-          <div className="mb-4">
-            <label className="text-[14px] text-[#374151] block mb-2">
-              Search radius: <strong>{radius} km</strong>
+          <div className="pe-nearby__radius">
+            <label htmlFor="nearby-radius">
+              Search radius <strong>{radius} km</strong>
             </label>
             <input
+              id="nearby-radius"
+              className="pe-range"
               type="range"
               min="10"
               max="200"
+              step="5"
               value={radius}
+              style={{ '--pct': `${pct}%` }}
               onChange={e => handleRadiusChange(Number(e.target.value))}
-              className="w-full cursor-pointer accent-[#16a34a]"
             />
+            <p className="pe-meta">Results update when you stop adjusting the radius.</p>
           </div>
 
           {/* Save location (for logged in users) */}
           {coords && isAuthenticated && (
-            <div className="flex gap-3 flex-wrap mt-4">
-              <input
-                placeholder="City (optional)"
-                value={city}
-                onChange={e => setCity(e.target.value)}
-                className="flex-1 min-w-[140px] px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-[14px] focus:outline-none focus:border-[#16a34a] focus:shadow-[0_0_0_3px_rgba(22,163,74,0.1)]"
-              />
-              <input
-                placeholder="State (optional)"
-                value={state}
-                onChange={e => setState(e.target.value)}
-                className="flex-1 min-w-[140px] px-3.5 py-2.5 border border-[#e5e7eb] rounded-lg text-[14px] focus:outline-none focus:border-[#16a34a] focus:shadow-[0_0_0_3px_rgba(22,163,74,0.1)]"
-              />
-              <button
-                onClick={handleSaveLocation}
-                className="bg-[#0284c7] text-white px-5 py-2.5 rounded-lg text-[14px] font-semibold cursor-pointer border-none hover:bg-[#0369a1] transition-colors duration-200"
-              >
-                💾 Save Location
+            <div className="pe-nearby__save">
+              <AuthField label="City" icon={MapPin} aria-label="City" value={city} onChange={e => setCity(e.target.value)} placeholder="Optional" />
+              <AuthField label="State" icon={Map} aria-label="State" value={state} onChange={e => setState(e.target.value)} placeholder="Optional" />
+              <button onClick={handleSaveLocation} disabled={savingLocation} className="pe-btn pe-btn--ghost">
+                {savingLocation
+                  ? <><Loader2 size={16} className="spin" /> Saving…</>
+                  : <><Save size={16} /> Save location</>}
               </button>
             </div>
           )}
         </div>
+      </section>
 
-        {/* Results */}
+      {/* Results */}
+      <section className="pe-nearby__results" aria-label="Nearby plant listings" aria-busy={loading}>
         {loading ? (
-          <div className="text-center py-15 text-[#6b7280]">
-            Searching nearby plants...
-          </div>
-        ) : nearby.length > 0 ? (
-          <>
-            <h2 className="text-[18px] font-bold text-[#111827] mb-5">
-              {nearby.length} plant{nearby.length !== 1 ? 's' : ''} found
-              within {radius}km
-            </h2>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
-              {nearby.map(post => (
-                <div key={post.id} className="relative">
-                  <PostCard post={post} />
-                  <div className="absolute top-3 right-3 bg-black/70 text-white px-2.5 py-1 rounded-[20px] text-xs font-semibold">
-                    {post.distance_km} km away
-                  </div>
+          <div role="status">
+            <span className="sr-only" style={{ position: 'absolute', left: -9999 }}>Searching nearby plants…</span>
+            <div className="pe-grid" style={{ padding: 0 }}>
+              {[1, 2, 3].map((i) => (
+                <div key={i}>
+                  <div className="skeleton" style={{ aspectRatio: '4 / 5', borderRadius: 'var(--r-xl)' }} />
+                  <div className="skeleton" style={{ height: 26, width: '70%', marginTop: 18, borderRadius: 8 }} />
                 </div>
               ))}
             </div>
-          </>
-        ) : coords ? (
-          <div className="text-center py-15 text-[#6b7280]">
-            <p>No plants found within {radius}km.</p>
-            <p className="mt-2 text-[14px]">
-              Try increasing the search radius or
-              <Link to="/create-post" className="text-[#16a34a] font-semibold hover:underline">
-                {' '}add your own plant!
-              </Link>
-            </p>
+          </div>
+        ) : searchError ? (
+          <div role="alert" className="pe-empty">
+            <div className="pe-empty__icon"><SearchX size={34} strokeWidth={1.6} /></div>
+            <h2 className="pe-h2">Couldn't load plants</h2>
+            <p className="pe-lead" style={{ textAlign: 'center' }}>{searchError}</p>
+            {coords && (
+              <button onClick={() => fetchNearby(coords.latitude, coords.longitude, radius)} className="pe-btn pe-btn--ghost">
+                <RotateCw size={16} /> Try again
+              </button>
+            )}
+          </div>
+        ) : !coords ? (
+          <div className="pe-empty">
+            <div className="pe-empty__icon float"><MapPin size={34} strokeWidth={1.6} /></div>
+            <h2 className="pe-h2">Share your location to begin</h2>
+            <p className="pe-lead" style={{ textAlign: 'center' }}>Use your location to discover plants available nearby.</p>
+          </div>
+        ) : nearby.length === 0 ? (
+          <div className="pe-empty">
+            <div className="pe-empty__icon"><SearchX size={34} strokeWidth={1.6} /></div>
+            <h2 className="pe-h2">No plants within {radius} km</h2>
+            <p className="pe-lead" style={{ textAlign: 'center' }}>Increase the search radius, or add your own plant.</p>
+            <Link to="/create-post" className="pe-btn"><Plus size={17} strokeWidth={2.4} /> Add your plant</Link>
           </div>
         ) : (
-          <div className="text-center py-15 text-[#9ca3af]">
-            <div className="text-[48px] mb-4 inline-block">📍</div>
-            <p>Detect your location to find nearby plants</p>
-          </div>
+          <>
+            <h2 className="pe-h1 pe-nearby__count">
+              {nearby.length} plant{nearby.length !== 1 ? 's' : ''}<br />
+              <em>within {radius} km</em>
+            </h2>
+            <div className="pe-grid" style={{ padding: 0 }}>
+              {nearby.map((post, i) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  index={i}
+                  distanceKm={post.distance_km}
+                />
+              ))}
+            </div>
+          </>
         )}
-      </div>
+      </section>
     </div>
   )
 }

@@ -1,8 +1,49 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
+import {
+  ScanSearch, HeartPulse, Camera, RefreshCw, Loader2, Lightbulb, Check, CheckCircle2, HelpCircle,
+  Leaf, Dna, Sprout, ArrowRight, ShieldCheck, TriangleAlert, ImagePlus, Search,
+} from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useWindowSize } from '../hooks/useWindowSize'
+import { Frond, MonsteraLeaf } from '../components/BotanicalArt'
+import { useParallax } from '../hooks/useMotion'
 
 const AI_BASE_URL = import.meta.env.VITE_AI_URL || 'http://localhost:8001'
+
+const TABS = [
+  { id: 'identify', label: 'Identify plant', desc: 'What plant is this?', Icon: ScanSearch },
+  { id: 'disease', label: 'Health check', desc: 'Is my plant healthy?', Icon: HeartPulse },
+]
+
+const TIPS = ['Good natural lighting', 'Focus on leaves or flowers', 'Avoid blurry photos', 'Include distinctive features']
+
+/** Circular gauge that draws itself in after mount */
+function Ring({ value, tone = 'ok', suffix = '%', label }) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
+  const R = 44
+  const C = 2 * Math.PI * R
+  const pct = Math.max(0, Math.min(100, Number(value) || 0))
+  return (
+    <div className={`pe-ring pe-ring--${tone}`} role="img" aria-label={`${label}: ${pct}${suffix}`}>
+      <svg viewBox="0 0 100 100">
+        <circle className="pe-ring__track" cx="50" cy="50" r={R} />
+        <circle
+          className="pe-ring__fill"
+          cx="50" cy="50" r={R}
+          strokeDasharray={C}
+          strokeDashoffset={ready ? C * (1 - pct / 100) : C}
+        />
+      </svg>
+      <span className="pe-ring__num">{pct}<small>{suffix}</small></span>
+    </div>
+  )
+}
+
+const confidenceTone = (label) =>
+  ({ 'Very High': 'ok', High: 'ok', Medium: 'mid', Low: 'bad' }[label] || 'plain')
 
 export default function PlantAIPage() {
   const [activeTab, setActiveTab] = useState('identify')
@@ -11,8 +52,9 @@ export default function PlantAIPage() {
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [checked, setChecked] = useState({})
   const fileInputRef = useRef(null)
-  const { isMobile } = useWindowSize()
+  const parallaxRef = useParallax()
 
   const handleFile = (file) => {
     if (!file) return
@@ -24,9 +66,11 @@ export default function PlantAIPage() {
       toast.error('Image must be under 10MB')
       return
     }
+    if (preview) URL.revokeObjectURL(preview)
     setImage(file)
     setPreview(URL.createObjectURL(file))
     setResult(null)
+    setChecked({})
   }
 
   const handleDrop = (e) => {
@@ -39,6 +83,7 @@ export default function PlantAIPage() {
     if (!image) { toast.error('Upload an image first'); return }
     setLoading(true)
     setResult(null)
+    setChecked({})
 
     const formData = new FormData()
     formData.append('file', image)
@@ -54,9 +99,9 @@ export default function PlantAIPage() {
       })
       const data = await res.json()
       setResult(data)
-      if (data.status === 'identified') toast.success('Plant identified! 🌿')
+      if (data.status === 'identified') toast.success('Plant identified!')
       else if (data.status === 'analyzed') toast.success('Analysis complete!')
-      else toast('Could not identify. Try a clearer photo.', { icon: '📸' })
+      else toast('Could not identify. Try a clearer photo.')
     } catch {
       toast.error('Analysis failed. Try again.')
     } finally {
@@ -65,121 +110,84 @@ export default function PlantAIPage() {
   }
 
   const handleReset = () => {
+    if (preview) URL.revokeObjectURL(preview)
     setImage(null)
     setPreview(null)
     setResult(null)
+    setChecked({})
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
-  const confidenceColor = (label) => {
-    const colors = {
-      'Very High': 'text-[#15803d] bg-[#15803d]/10',
-      'High': 'text-[#16a34a] bg-[#16a34a]/10',
-      'Medium': 'text-[#d97706] bg-[#d97706]/10',
-      'Low': 'text-[#ef4444] bg-[#ef4444]/10',
-    }
-    return colors[label] || 'text-[#6b7280] bg-[#6b7280]/10'
-  }
+  const openPicker = () => !preview && fileInputRef.current?.click()
+  const isIdentify = activeTab === 'identify'
+  const healthTone = (s) => (s >= 70 ? 'ok' : s >= 50 ? 'mid' : 'bad')
 
   return (
-    <div className={`
-      min-h-screen bg-gradient-to-br from-[#f0fdf4] via-white to-[#f0fdf4]
-      ${isMobile ? 'py-5 px-4 pb-10' : 'py-10 px-6 pb-15'}
-    `}>
-      <div className="max-w-[1100px] mx-auto">
+    <div className="pe-page" ref={parallaxRef}>
+      <div className="pe-layer pe-layer--far" style={{ '--d': 0.12, right: '-6%', top: '-4%', width: 'min(36vw,460px)', color: 'var(--moss-200)', opacity: 0.7 }}>
+        <Frond n={22} />
+      </div>
 
+      <div className="pe-wrap">
         {/* Header */}
-        <div className="text-center mb-8 animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards]">
-          <div className="text-[56px] mb-3">🤖</div>
-          <h1 className={`${isMobile ? 'text-[32px]' : 'text-[36px]'} font-extrabold text-[#111827] mb-2`}>
-            Plant AI
-          </h1>
-          <p className="text-[17px] text-[#6b7280]">
-            Upload a photo to identify your plant or check its health
-          </p>
-        </div>
+        <header className="pe-page__head fade-up">
+          <div>
+            <h1 className="pe-h1">Plant AI</h1>
+            <p className="pe-lead" style={{ marginTop: 14 }}>Upload a photo to identify your plant or check its health.</p>
+          </div>
+        </header>
 
-        {/* Tabs */}
-        <div className={`
-          grid gap-3 mb-8 max-w-[600px] mx-auto
-          ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}
-          animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0 [animation-delay:0.1s]
-        `}>
-          {[
-            { id: 'identify', label: '🌿 Identify Plant', desc: 'What plant is this?' },
-            { id: 'disease', label: '🔬 Health Check', desc: 'Is my plant healthy?' },
-          ].map(tab => (
+        {/* Mode */}
+        <div className="pe-seg pe-seg--lg fade-up stagger-1" style={{ '--n': 2, '--i': isIdentify ? 0 : 1 }} role="tablist" aria-label="Mode">
+          {TABS.map(({ id, label, desc, Icon }) => (
             <button
-              key={tab.id}
-              onClick={() => { setActiveTab(tab.id); handleReset() }}
-              className={`
-                px-5 py-4 rounded-xl border-none cursor-pointer
-                flex flex-col items-center gap-1
-                transition-all duration-200
-                ${activeTab === tab.id 
-                  ? 'bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white shadow-[0_4px_16px_rgba(22,163,74,0.3)]' 
-                  : 'bg-white text-[#374151] shadow-[0_2px_8px_rgba(0,0,0,0.06)]'
-                }
-              `}
+              key={id}
+              role="tab"
+              aria-selected={activeTab === id}
+              onClick={() => { setActiveTab(id); handleReset() }}
             >
-              <span className="text-[15px] font-bold">{tab.label}</span>
-              <span className={`text-xs ${activeTab === tab.id ? 'text-white/80' : 'text-[#9ca3af]'}`}>
-                {tab.desc}
-              </span>
+              <Icon size={22} strokeWidth={1.8} />
+              <span><b>{label}</b><small>{desc}</small></span>
             </button>
           ))}
         </div>
 
-        <div className={`
-          grid gap-6 items-start
-          ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}
-        `}>
-          {/* Upload section */}
-          <div className={`
-            flex flex-col gap-4
-            ${isMobile ? 'relative' : 'sticky top-[88px]'}
-            animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0 [animation-delay:0.2s]
-          `}>
+        <div className="pe-ai">
+          {/* ── Capture ─────────────────────── */}
+          <div className="pe-ai__left fade-up stagger-2">
             <div
-              className={`
-                border-2 border-dashed rounded-[20px] min-h-[300px]
-                flex items-center justify-center cursor-pointer overflow-hidden
-                transition-all duration-200 bg-white
-                ${dragging ? 'border-[#16a34a] bg-[#f0fdf4]' : ''}
-                ${preview ? 'border-[#bbf7d0]' : 'border-[#e5e7eb]'}
-              `}
+              className={`pe-scan ${dragging ? 'is-drag' : ''} ${preview ? 'has-image' : ''} ${loading ? 'is-scanning' : ''}`}
+              role={preview ? undefined : 'button'}
+              tabIndex={preview ? undefined : 0}
+              aria-label={preview ? undefined : 'Upload a plant photo'}
               onDrop={handleDrop}
               onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
               onDragLeave={() => setDragging(false)}
-              onClick={() => !preview && fileInputRef.current?.click()}
+              onClick={openPicker}
+              onKeyDown={(e) => !preview && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openPicker())}
             >
+              <i className="pe-scan__c pe-scan__c--tl" /><i className="pe-scan__c pe-scan__c--tr" />
+              <i className="pe-scan__c pe-scan__c--bl" /><i className="pe-scan__c pe-scan__c--br" />
+
               {preview ? (
-                <div className={`w-full ${isMobile ? 'h-[240px]' : 'h-[300px]'} relative group`}>
-                  <img src={preview} alt="Plant" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <button
-                      onClick={(e) => { e.stopPropagation(); handleReset() }}
-                      className="bg-white/90 text-[#111827] px-5 py-2.5 rounded-[50px] text-[14px] font-bold border-none cursor-pointer"
-                    >
-                      📸 Change Photo
+                <>
+                  <img src={preview} alt="Your plant" />
+                  {loading && <span className="pe-scan__beam" aria-hidden="true" />}
+                  {!loading && (
+                    <button className="pe-scan__change pe-btn pe-btn--sm" onClick={(e) => { e.stopPropagation(); handleReset() }}>
+                      <RefreshCw size={15} /> Change photo
                     </button>
-                  </div>
-                </div>
+                  )}
+                </>
               ) : (
-                <div className="flex flex-col items-center gap-2.5 p-10 text-center">
-                  <div className="text-[56px] mb-2 inline-block animate-[float_3s_ease-in-out_infinite]">
-                    {activeTab === 'identify' ? '🌿' : '🔬'}
-                  </div>
-                  <p className="text-[17px] font-bold text-[#111827]">
-                    {dragging ? 'Drop it here!' : 'Drop your plant photo here'}
-                  </p>
-                  <p className="text-[14px] text-[#6b7280]">or click to browse</p>
-                  <div className="flex gap-2 flex-wrap justify-center">
-                    {['JPG', 'PNG', 'WEBP', 'Max 10MB'].map(format => (
-                      <span key={format} className="bg-[#f0fdf4] text-[#16a34a] px-2.5 py-0.5 rounded-[50px] text-xs font-semibold border border-[#bbf7d0]">
-                        {format}
-                      </span>
-                    ))}
+                <div className="pe-scan__prompt">
+                  <span className="pe-scan__icon float">
+                    {isIdentify ? <Camera size={28} strokeWidth={1.7} /> : <ImagePlus size={28} strokeWidth={1.7} />}
+                  </span>
+                  <p className="pe-scan__title">{dragging ? 'Drop it here' : 'Drop your plant photo here'}</p>
+                  <p className="pe-meta">or click to browse</p>
+                  <div className="pe-scan__chips">
+                    {['JPG', 'PNG', 'WEBP', 'Max 10MB'].map(f => <span key={f} className="pe-status pe-status--plain">{f}</span>)}
                   </div>
                 </div>
               )}
@@ -190,167 +198,96 @@ export default function PlantAIPage() {
               type="file"
               accept="image/*"
               onChange={e => handleFile(e.target.files[0])}
-              className="hidden"
+              style={{ display: 'none' }}
             />
 
             {/* Tips */}
-            <div className="bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl px-5 py-4">
-              <p className="text-[14px] font-bold text-[#15803d] mb-2.5">📸 Tips for best results</p>
-              <div className="flex flex-col gap-1.5">
-                {['Good natural lighting', 'Focus on leaves or flowers',
-                  'Avoid blurry photos', 'Include distinctive features'].map(tip => (
-                  <div key={tip} className="flex items-center gap-2 text-[13px] text-[#374151]">
-                    <span className="text-[#16a34a] font-bold flex-shrink-0">✓</span>
-                    <span>{tip}</span>
-                  </div>
-                ))}
-              </div>
+            <div className="pe-tips">
+              <p className="pe-tips__title"><Lightbulb size={17} /> Tips for best results</p>
+              <ul>
+                {TIPS.map(tip => <li key={tip}><Check size={15} strokeWidth={2.8} />{tip}</li>)}
+              </ul>
             </div>
 
-            <button
-              onClick={handleAnalyze}
-              disabled={!image || loading}
-              className={`
-                py-4 rounded-xl text-[16px] font-bold border-none
-                transition-all duration-200
-                ${!image || loading 
-                  ? 'bg-[#e5e7eb] text-[#9ca3af] cursor-not-allowed' 
-                  : 'bg-gradient-to-br from-[#16a34a] to-[#22c55e] text-white cursor-pointer shadow-[0_6px_20px_rgba(22,163,74,0.35)] hover:shadow-[0_8px_28px_rgba(22,163,74,0.45)] hover:scale-[1.02]'
-                }
-              `}
-            >
+            <button onClick={handleAnalyze} disabled={!image || loading} className="pe-btn pe-btn--lg">
               {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <span className="inline-block animate-[spin_1.5s_linear_infinite]">⏳</span>
-                  {activeTab === 'identify' ? 'Identifying...' : 'Analyzing...'}
-                </span>
-              ) : activeTab === 'identify' ? '🔍 Identify Plant' : '🔬 Check Health'}
+                <><Loader2 size={18} className="spin" /> {isIdentify ? 'Identifying…' : 'Analyzing…'}</>
+              ) : isIdentify ? (
+                <><Search size={18} /> Identify plant</>
+              ) : (
+                <><HeartPulse size={18} /> Check health</>
+              )}
             </button>
           </div>
 
-          {/* Results section */}
-          <div className={`
-            bg-white rounded-[20px] min-h-[500px]
-            border border-[rgba(20,83,45,0.06)]
-            shadow-[0_4px_16px_rgba(20,83,45,0.06)]
-            overflow-hidden flex flex-col
-            animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards] opacity-0 [animation-delay:0.3s]
-          `}>
+          {/* ── Results ─────────────────────── */}
+          <section className="pe-result fade-up stagger-3" aria-live="polite" aria-label="Results">
             {!result && !loading && (
-              <div className="flex-1 flex flex-col items-center justify-center gap-3 p-12 text-center">
-                <div className="text-[64px] mb-2 inline-block animate-[float_3s_ease-in-out_infinite]">
-                  {activeTab === 'identify' ? '🌱' : '🏥'}
-                </div>
-                <h3 className="text-[22px] font-bold text-[#111827]">
-                  {activeTab === 'identify'
-                    ? 'Ready to identify'
-                    : 'Ready to analyze'
-                  }
-                </h3>
-                <p className="text-[15px] text-[#6b7280] max-w-[280px] leading-[1.6]">
-                  {activeTab === 'identify'
-                    ? 'Upload a plant photo and we\'ll identify the species'
-                    : 'Upload a photo of your plant to check its health'
-                  }
+              <div className="pe-result__center">
+                <div className="pe-result__art" aria-hidden="true"><MonsteraLeaf /></div>
+                <span className="pe-result__icon float">{isIdentify ? <Sprout size={30} strokeWidth={1.6} /> : <ShieldCheck size={30} strokeWidth={1.6} />}</span>
+                <h2 className="pe-h2">{isIdentify ? 'Ready to identify' : 'Ready to analyze'}</h2>
+                <p className="pe-lead" style={{ textAlign: 'center', fontSize: 16 }}>
+                  {isIdentify
+                    ? "Upload a plant photo and we'll identify the species."
+                    : 'Upload a photo of your plant to check its health.'}
                 </p>
-                <div className="flex items-center gap-2 mt-4">
-                  <span className="text-[13px] text-[#9ca3af]">Powered by</span>
-                  <span className="bg-[#f0fdf4] text-[#16a34a] px-3 py-1 rounded-[50px] text-[13px] font-bold border border-[#bbf7d0]">
-                    🌿 PlantNet AI
-                  </span>
-                </div>
+                <p className="pe-poweredby">Powered by <span className="pe-status pe-status--ok"><Leaf size={14} /> PlantNet AI</span></p>
               </div>
             )}
 
             {loading && (
-              <div className="flex-1 flex flex-col items-center justify-center gap-4 p-12 text-center">
-                <div className="text-[56px] inline-block animate-[spin_1.5s_linear_infinite]">🔍</div>
-                <h3 className="text-xl font-bold text-[#111827]">
-                  {activeTab === 'identify' ? 'Identifying your plant...' : 'Analyzing plant health...'}
-                </h3>
-                <p className="text-[14px] text-[#6b7280]">
-                  Comparing with millions of plant species
-                </p>
-                <div className="w-full max-w-[300px] h-1.5 bg-[#e5e7eb] rounded-[3px] overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-[#16a34a] to-[#22c55e] rounded-[3px] animate-[progress_8s_ease_forwards]" />
-                </div>
-                <p className="text-xs text-[#9ca3af]">This may take up to 10 seconds</p>
+              <div className="pe-result__center">
+                <span className="pe-pulse"><i /><i /><i /><ScanSearch size={30} strokeWidth={1.6} /></span>
+                <h2 className="pe-h2">{isIdentify ? 'Identifying your plant…' : 'Analyzing plant health…'}</h2>
+                <p className="pe-lead" style={{ textAlign: 'center', fontSize: 16 }}>Comparing with millions of plant species</p>
+                <div className="pe-progress"><i /></div>
+                <p className="pe-meta">This may take up to 10 seconds</p>
               </div>
             )}
 
-            {/* Identification Results */}
-            {result && !loading && activeTab === 'identify' && (
-              <div className="flex-1 flex flex-col animate-[scaleIn_0.3s_cubic-bezier(0.16,1,0.3,1)_forwards]">
-                {/* Status header */}
-                <div className={`
-                  flex items-center gap-3 px-6 py-5
-                  ${result.status === 'identified' ? 'bg-[#f0fdf4] border-b border-[#bbf7d0]' : 'bg-[#fff7ed] border-b border-[#fed7aa]'}
-                `}>
-                  <span className="text-[32px] flex-shrink-0">
-                    {result.status === 'identified' ? '✅' : '❓'}
-                  </span>
+            {/* Identification results */}
+            {result && !loading && isIdentify && (
+              <div className="pe-result__body">
+                <div className={`pe-rhead ${result.status === 'identified' ? 'is-ok' : 'is-mid'}`}>
+                  {result.status === 'identified' ? <CheckCircle2 size={28} strokeWidth={1.8} /> : <HelpCircle size={28} strokeWidth={1.8} />}
                   <div>
-                    <p className="text-base font-bold text-[#111827] mb-0.5">
-                      {result.status === 'identified' ? 'Plant Identified!' : 'Not Identified'}
-                    </p>
-                    <p className="text-[13px] text-[#6b7280]">{result.message}</p>
+                    <p className="pe-rhead__title">{result.status === 'identified' ? 'Plant identified' : 'Not identified'}</p>
+                    <p className="pe-meta">{result.message}</p>
                   </div>
                 </div>
 
-                {/* Best match */}
                 {result.best_match && (
-                  <div className={`${isMobile ? 'p-4' : 'p-6 px-6'} flex flex-col gap-3`}>
-                    <div className="flex justify-between items-center">
-                      <span className="text-[11px] font-bold text-[#9ca3af] uppercase tracking-[0.5px]">
-                        Best Match
-                      </span>
-                      <div className={`${confidenceColor(result.best_match.confidence_label)} px-3 py-1 rounded-[50px] text-xs font-bold`}>
-                        {result.best_match.confidence_label} — {result.best_match.confidence}%
+                  <div className="pe-rsec">
+                    <div className="pe-match">
+                      <div>
+                        <p className="pe-meta">Best match</p>
+                        <h2 className="pe-display pe-match__name">
+                          {result.best_match.common_names[0] || result.best_match.scientific_name}
+                        </h2>
+                        <p className="pe-sci">{result.best_match.scientific_name}</p>
                       </div>
+                      <Ring value={result.best_match.confidence} tone={confidenceTone(result.best_match.confidence_label)} label="Confidence" />
+                    </div>
+                    <span className={`pe-status pe-status--${confidenceTone(result.best_match.confidence_label)}`} style={{ width: 'fit-content' }}>
+                      {result.best_match.confidence_label} confidence
+                    </span>
+
+                    <div className="pe-chiprow">
+                      {result.best_match.family && <span className="pe-status pe-status--ok"><Leaf size={14} /> Family: {result.best_match.family}</span>}
+                      {result.best_match.genus && <span className="pe-status pe-status--ok"><Dna size={14} /> Genus: {result.best_match.genus}</span>}
                     </div>
 
-                    <h2 className="text-[26px] font-extrabold text-[#111827] leading-[1.2]">
-                      {result.best_match.common_names[0] || result.best_match.scientific_name}
-                    </h2>
-                    <p className="text-[14px] text-[#9ca3af] italic">
-                      {result.best_match.scientific_name}
-                    </p>
-
-                    <div className="flex gap-2 flex-wrap">
-                      {result.best_match.family && (
-                        <div className="bg-[#f0fdf4] text-[#15803d] px-3 py-1 rounded-[50px] text-xs font-semibold border border-[#bbf7d0]">
-                          🌿 Family: {result.best_match.family}
-                        </div>
-                      )}
-                      {result.best_match.genus && (
-                        <div className="bg-[#f0fdf4] text-[#15803d] px-3 py-1 rounded-[50px] text-xs font-semibold border border-[#bbf7d0]">
-                          🔬 Genus: {result.best_match.genus}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Other common names */}
                     {result.best_match.common_names.length > 1 && (
-                      <div className="text-[13px] text-[#6b7280] bg-[#f9fafb] px-3.5 py-2.5 rounded-[10px]">
-                        <span className="font-medium">Also known as: </span>
-                        {result.best_match.common_names.slice(1).join(', ')}
-                      </div>
+                      <p className="pe-aka"><b>Also known as</b> {result.best_match.common_names.slice(1).join(', ')}</p>
                     )}
 
-                    {/* Reference images */}
                     {result.best_match.reference_images?.length > 0 && (
                       <div>
-                        <p className="text-xs text-[#9ca3af] font-semibold uppercase mb-2">
-                          Reference images:
-                        </p>
-                        <div className="flex gap-2">
+                        <p className="pe-meta" style={{ marginBottom: 10 }}>Reference images</p>
+                        <div className="pe-refs">
                           {result.best_match.reference_images.map((url, i) => (
-                            <img
-                              key={i}
-                              src={url}
-                              alt="Reference"
-                              className="w-20 h-20 object-cover rounded-[10px] border-2 border-[#e5e7eb]"
-                            />
+                            <img key={i} src={url} alt={`Reference ${i + 1}`} />
                           ))}
                         </div>
                       </div>
@@ -358,163 +295,117 @@ export default function PlantAIPage() {
                   </div>
                 )}
 
-                {/* Other matches */}
                 {result.all_results?.length > 1 && (
-                  <div className="px-6 py-4 border-t border-[#f3f4f6]">
-                    <p className="text-xs font-bold text-[#9ca3af] uppercase mb-2.5">
-                      Other possibilities:
-                    </p>
-                    {result.all_results.slice(1, 4).map((r, i) => (
-                      <div key={i} className="flex justify-between items-center py-2 border-b border-[#f9fafb]">
-                        <div>
-                          <p className="text-[14px] font-semibold text-[#111827]">
-                            {r.common_names[0] || r.scientific_name}
-                          </p>
-                          <p className="text-xs text-[#9ca3af] italic">{r.scientific_name}</p>
-                        </div>
-                        <div className={`${confidenceColor(r.confidence_label)} text-[14px] font-bold`}>
-                          {r.confidence}%
-                        </div>
-                      </div>
-                    ))}
+                  <div className="pe-rsec">
+                    <p className="pe-meta">Other possibilities</p>
+                    <ul className="pe-others">
+                      {result.all_results.slice(1, 4).map((r, i) => (
+                        <li key={i}>
+                          <div>
+                            <p className="pe-others__name">{r.common_names[0] || r.scientific_name}</p>
+                            <p className="pe-sci">{r.scientific_name}</p>
+                          </div>
+                          <span className={`pe-others__pct pe-tone--${confidenceTone(r.confidence_label)}`}>{r.confidence}%</span>
+                          <i className="pe-others__bar"><b style={{ width: `${Math.max(0, Math.min(100, r.confidence))}%` }} /></i>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
 
-                {/* Tips if not identified */}
                 {result.status !== 'identified' && result.tips && (
-                  <div className="mx-6 my-4 bg-[#fff7ed] border border-[#fed7aa] rounded-xl p-4 flex flex-col gap-2">
-                    <p className="text-[14px] font-bold text-[#b45309] mb-1">📸 Try these tips:</p>
-                    {result.tips.map((tip, i) => (
-                      <div key={i} className="flex items-center gap-2 text-[13px] text-[#374151]">
-                        <span className="text-[#b45309] font-bold flex-shrink-0">→</span>
-                        <span>{tip}</span>
-                      </div>
-                    ))}
+                  <div className="pe-note">
+                    <TriangleAlert size={20} />
+                    <div>
+                      <p style={{ fontWeight: 700, marginBottom: 6 }}>Try these tips</p>
+                      <ul className="pe-arrows">
+                        {result.tips.map((tip, i) => <li key={i}><ArrowRight size={14} />{tip}</li>)}
+                      </ul>
+                    </div>
                   </div>
                 )}
 
-                <button 
-                  onClick={handleReset} 
-                  className="mx-6 mb-6 bg-[#f0fdf4] text-[#16a34a] py-3.5 rounded-xl text-[15px] font-bold cursor-pointer border-[1.5px] border-[#bbf7d0] transition-all duration-200 hover:bg-[#dcfce7]"
-                >
-                  📸 Try Another Photo
+                <button onClick={handleReset} className="pe-btn pe-btn--ghost pe-result__again">
+                  <Camera size={17} /> Try another photo
                 </button>
               </div>
             )}
 
-            {/* Disease Detection Results */}
-            {result && !loading && activeTab === 'disease' && (
-              <div className="flex-1 flex flex-col animate-[scaleIn_0.3s_cubic-bezier(0.16,1,0.3,1)_forwards]">
-                <div className={`
-                  flex items-center gap-3 px-6 py-5
-                  ${result.health_score >= 70 ? 'bg-[#f0fdf4] border-b border-[#bbf7d0]' : 'bg-[#fff7ed] border-b border-[#fed7aa]'}
-                `}>
-                  <span className="text-[32px] flex-shrink-0">
-                    {result.health_score >= 70 ? '💚' : result.health_score >= 50 ? '💛' : '🔴'}
-                  </span>
+            {/* Health results */}
+            {result && !loading && !isIdentify && (
+              <div className="pe-result__body">
+                <div className={`pe-rhead ${result.health_score >= 70 ? 'is-ok' : result.health_score >= 50 ? 'is-mid' : 'is-bad'}`}>
+                  {result.health_score >= 70 ? <HeartPulse size={28} strokeWidth={1.8} /> : <TriangleAlert size={28} strokeWidth={1.8} />}
                   <div>
-                    <p className="text-base font-bold text-[#111827] mb-0.5">Health Analysis</p>
-                    <p className="text-[13px] text-[#6b7280]">{result.message}</p>
+                    <p className="pe-rhead__title">Health analysis</p>
+                    <p className="pe-meta">{result.message}</p>
                   </div>
                 </div>
 
                 {result.plant_identified && (
-                  <div className="flex items-center gap-2 px-6 py-3.5 bg-[#f9fafb] border-b border-[#f3f4f6] flex-wrap">
-                    <span className="text-[13px] text-[#6b7280] font-medium">Plant detected:</span>
-                    <span className="text-[15px] font-bold text-[#111827]">{result.plant_identified}</span>
+                  <div className="pe-detected">
+                    <span className="pe-meta">Plant detected</span>
+                    <strong>{result.plant_identified}</strong>
                     {result.identification_confidence && (
-                      <span className="text-xs text-[#16a34a] bg-[#f0fdf4] px-2 py-0.5 rounded-[50px] font-semibold">
-                        {result.identification_confidence}% confidence
-                      </span>
+                      <span className="pe-status pe-status--ok">{result.identification_confidence}% confidence</span>
                     )}
                   </div>
                 )}
 
-                {result.health_score && (
-                  <div className="px-6 py-5 flex flex-col gap-2.5">
-                    <div className="flex justify-between items-center">
-                      <span className="text-[14px] font-semibold text-[#374151]">Health Score</span>
-                      <span className={`text-[22px] font-extrabold ${
-                        result.health_score >= 70 ? 'text-[#16a34a]' : 
-                        result.health_score >= 50 ? 'text-[#d97706]' : 'text-[#ef4444]'
-                      }`}>
-                        {result.health_score}/100
-                      </span>
+                {result.health_score != null && (
+                  <div className="pe-rsec pe-score">
+                    <Ring value={result.health_score} tone={healthTone(result.health_score)} suffix="" label="Health score" />
+                    <div>
+                      <p className="pe-meta">Health score</p>
+                      <p className={`pe-score__val pe-tone--${healthTone(result.health_score)}`}>{result.health_score}<small>/100</small></p>
+                      <p className="pe-score__label">{result.health_label}</p>
                     </div>
-                    <div className="h-2.5 bg-[#f3f4f6] rounded-[5px] overflow-hidden">
-                      <div className={`
-                        h-full rounded-[5px] transition-all duration-[1s]
-                        ${result.health_score >= 70 
-                          ? 'bg-gradient-to-r from-[#16a34a] to-[#22c55e]' 
-                          : result.health_score >= 50
-                          ? 'bg-gradient-to-r from-[#d97706] to-[#f59e0b]'
-                          : 'bg-gradient-to-r from-[#ef4444] to-[#f87171]'
-                        }
-                      `} style={{ width: `${result.health_score}%` }} />
-                    </div>
-                    <span className="text-[13px] text-[#6b7280] font-medium">{result.health_label}</span>
                   </div>
                 )}
 
                 {result.diseases_detected?.length === 0 && (
-                  <div className="mx-6 bg-[#dcfce7] text-[#15803d] px-4 py-3 rounded-xl text-[15px] font-bold text-center">
-                    ✅ No diseases detected
-                  </div>
+                  <div className="pe-clear"><CheckCircle2 size={20} /> No diseases detected</div>
                 )}
 
                 {result.recommendation && (
-                  <div className="mx-6 mt-4 bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl p-4">
-                    <p className="text-[14px] font-bold text-[#15803d] mb-1.5">💡 Recommendation</p>
-                    <p className="text-[14px] text-[#374151] leading-[1.6]">{result.recommendation}</p>
+                  <div className="pe-note pe-note--ok">
+                    <Lightbulb size={20} />
+                    <div>
+                      <p style={{ fontWeight: 700, marginBottom: 4 }}>Recommendation</p>
+                      <p>{result.recommendation}</p>
+                    </div>
                   </div>
                 )}
 
                 {result.care_tips && (
-                  <div className="mx-6 mt-4 flex flex-col gap-2">
-                    <p className="text-[14px] font-bold text-[#374151] mb-1">🌿 Care checklist</p>
-                    {result.care_tips.map((tip, i) => (
-                      <div key={i} className="flex items-center gap-2 text-[13px] text-[#374151]">
-                        <span className="text-[#16a34a] font-bold flex-shrink-0">☐</span>
-                        <span>{tip}</span>
-                      </div>
-                    ))}
+                  <div className="pe-rsec">
+                    <p className="pe-tips__title"><Leaf size={17} /> Care checklist</p>
+                    <ul className="pe-check">
+                      {result.care_tips.map((tip, i) => (
+                        <li key={i}>
+                          <label>
+                            <input
+                              type="checkbox"
+                              checked={!!checked[i]}
+                              onChange={() => setChecked(c => ({ ...c, [i]: !c[i] }))}
+                            />
+                            <span className="pe-check__box"><Check size={14} strokeWidth={3.2} /></span>
+                            <span className="pe-check__text">{tip}</span>
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
 
-                <button 
-                  onClick={handleReset} 
-                  className="mx-6 mb-6 mt-4 bg-[#f0fdf4] text-[#16a34a] py-3.5 rounded-xl text-[15px] font-bold cursor-pointer border-[1.5px] border-[#bbf7d0] transition-all duration-200 hover:bg-[#dcfce7]"
-                >
-                  📸 Try Another Photo
+                <button onClick={handleReset} className="pe-btn pe-btn--ghost pe-result__again">
+                  <Camera size={17} /> Try another photo
                 </button>
               </div>
             )}
-          </div>
+          </section>
         </div>
       </div>
-
-      <style>{`
-        @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(16px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes scaleIn {
-          from { opacity: 0; transform: scale(0.96); }
-          to { opacity: 1; transform: scale(1); }
-        }
-        @keyframes float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-8px); }
-        }
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @keyframes progress {
-          from { width: 0%; }
-          to { width: 85%; }
-        }
-      `}</style>
     </div>
   )
 }

@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from datetime import datetime
+from bson import ObjectId
 from users.models import User
 from .models import Post
 from .serializers import PostSerializer, CreatePostSerializer, UpdatePostSerializer
@@ -81,15 +82,13 @@ class PostDetailView(APIView):
             return None
 
     def get(self, request, post_id):
-        """Get a single post — increments view count."""
+        """Get a single post."""
         post = self.get_post(post_id)
         if not post:
             return Response(
                 {'error': 'Post not found.'},
                 status=status.HTTP_404_NOT_FOUND
             )
-        post.views_count += 1
-        post.save()
         return Response(PostSerializer(post).data)
 
     def patch(self, request, post_id):
@@ -132,6 +131,35 @@ class PostDetailView(APIView):
             {'message': 'Post deleted successfully.'},
             status=status.HTTP_204_NO_CONTENT
         )
+
+
+class PostViewCountView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, post_id):
+        if not ObjectId.is_valid(post_id):
+            return Response(
+                {'error': 'Post not found.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        user_id = str(request.user.id)
+        post = Post.objects(
+            id=post_id,
+            viewed_by__ne=user_id,
+        ).modify(
+            add_to_set__viewed_by=user_id,
+            inc__views_count=1,
+            new=True,
+        )
+        if not post:
+            post = Post.objects(id=post_id).only('views_count').first()
+            if not post:
+                return Response(
+                    {'error': 'Post not found.'},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+        return Response({'views_count': post.views_count})
 
 
 class MyPostsView(APIView):
