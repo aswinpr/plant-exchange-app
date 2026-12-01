@@ -26,6 +26,7 @@ export default function PostDetailPage() {
   const [loadedPostId, setLoadedPostId] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [contacting, setContacting] = useState(false)
+  const [updatingLocation, setUpdatingLocation] = useState(false)
   const parallaxRef = useParallax()
   const detailRequestRef = useRef(null)
   const loading = loadedPostId !== id
@@ -99,6 +100,42 @@ export default function PostDetailPage() {
     }
   }
 
+  const handleUpdateLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error('Location detection is not supported by this browser')
+      return
+    }
+
+    setUpdatingLocation(true)
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const res = await postsAPI.update(id, {
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+          })
+          setPost(res.data)
+          toast.success('Listing location updated for Nearby')
+        } catch {
+          toast.error('Failed to update listing location')
+        } finally {
+          setUpdatingLocation(false)
+        }
+      },
+      (error) => {
+        toast.error(
+          error.code === error.PERMISSION_DENIED
+            ? 'Location access is blocked. Allow it in your browser settings and try again.'
+            : error.code === error.TIMEOUT
+              ? 'Location detection timed out. Please try again.'
+              : 'Your location could not be detected. Please try again.'
+        )
+        setUpdatingLocation(false)
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+    )
+  }
+
   const handleDelete = async () => {
     if (!window.confirm('Delete this post?')) return
     setDeleting(true)
@@ -139,6 +176,10 @@ export default function PostDetailPage() {
   )
 
   const isOwner = user?.id === post.owner?.id
+  const hasCoordinates =
+    Number.isFinite(post.latitude) &&
+    Number.isFinite(post.longitude) &&
+    (post.latitude !== 0 || post.longitude !== 0)
   const config = EXCHANGE_CONFIG[post.exchange_type] || EXCHANGE_CONFIG.free
   const exKey = EXCHANGE_CONFIG[post.exchange_type] ? post.exchange_type : 'free'
   const location = [post.city, post.state].filter(Boolean).join(', ')
@@ -232,6 +273,22 @@ export default function PostDetailPage() {
             {isOwner && (
               <>
                 <div className="pe-yours"><BadgeCheck size={18} /> This is your listing</div>
+                {!hasCoordinates && (
+                  <>
+                    <p className="pe-meta">
+                      This listing has no coordinates and won’t appear in Nearby yet.
+                    </p>
+                    <button
+                      onClick={handleUpdateLocation}
+                      disabled={updatingLocation}
+                      className="pe-btn pe-btn--ghost"
+                    >
+                      {updatingLocation
+                        ? <><Loader2 size={16} className="spin" /> Updating location…</>
+                        : <><MapPin size={16} /> Add location for Nearby</>}
+                    </button>
+                  </>
+                )}
                 <button onClick={handleDelete} disabled={deleting} className="pe-btn pe-btn--danger">
                   {deleting ? <><Loader2 size={16} className="spin" /> Deleting…</> : <><Trash2 size={16} /> Delete post</>}
                 </button>

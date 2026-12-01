@@ -63,3 +63,6 @@ Thumbs.db
 # ── MongoDB ──────────────────────────────────────
 *.bson
 dump/
+
+# Local skills
+skills/
